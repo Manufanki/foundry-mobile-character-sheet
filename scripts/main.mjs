@@ -26,14 +26,18 @@ function registerSettings() {
   reg("skipRollDialogs", { type: Boolean, default: false });
   reg("actorId", { type: String, default: "" });
 
-  game.settings.registerMenu(MODULE_ID, "options", {
+  try {
+    game.settings.registerMenu(MODULE_ID, "options", {
     name: "MCS.Settings.MenuName",
     label: "MCS.Settings.MenuLabel",
     hint: "MCS.Settings.MenuHint",
     icon: "fa-solid fa-mobile-screen",
     type: OptionsMenuStub,
     restricted: false
-  });
+    });
+  } catch(err) {
+    console.warn(`${MODULE_ID} | Could not register the settings menu`, err);
+  }
 }
 
 /* -------------------------------------------- */
@@ -119,9 +123,14 @@ Hooks.once("ready", async () => {
   }
 
   if ( state.active ) {
-    // Make sure the next load also skips the canvas through the official settings API.
-    await setNoCanvas(true);
-    SheetMode.start();
+    try {
+      // Make sure the next load also skips the canvas through the official settings API.
+      await setNoCanvas(true);
+      await SheetMode.start();
+    } catch(err) {
+      console.error(`${MODULE_ID} | Could not start character sheet only mode`, err);
+      ui.notifications.error(`Mobile Character Sheet: ${err.message}`);
+    }
   }
 });
 

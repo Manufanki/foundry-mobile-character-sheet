@@ -325,11 +325,22 @@ export function openOptions({ onChange, inSheetMode=false }={}) {
   });
 }
 
-/** Used by the module settings menu (Configure Settings → Mobile Character Sheet). */
-export class OptionsMenuStub {
-  render() {
+/**
+ * Used by the module settings menu (Configure Settings → Mobile Character Sheet).
+ * Foundry requires an Application class here; rendering it just opens our own options panel.
+ */
+export class OptionsMenuStub extends foundry.applications.api.ApplicationV2 {
+  static DEFAULT_OPTIONS = { id: "mcs-options-menu", window: { title: "MCS.Options.Title" } };
+
+  /** @override */
+  async render() {
     openOptions({ inSheetMode: document.body.classList.contains("mcs-active") });
     return this;
   }
-  close() { closeModal(); }
+
+  /** @override */
+  async close() {
+    closeModal();
+    return this;
+  }
 }
