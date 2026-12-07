@@ -176,6 +176,11 @@
       "Remove": "Abziehen",
       "Hint": "Beträge eingeben, dann hinzufügen oder abziehen. Fehlende Münzen werden aus größeren gewechselt.",
       "NotEnough": "Nicht genug Geld."
+    },
+    "Offline": {
+      "Lost": "Offline. Werte bleiben sichtbar, Änderungen pausiert. Verbinde neu …",
+      "Back": "Wieder verbunden. Aktualisiere …",
+      "Refresh": "Neu laden"
     }
   }
 }

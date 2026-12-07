@@ -176,6 +176,11 @@
       "Remove": "Subtract",
       "Hint": "Enter amounts, then add or subtract them. Missing coins are changed from larger ones.",
       "NotEnough": "Not enough money."
+    },
+    "Offline": {
+      "Lost": "Offline. Your values are shown, changes are paused. Reconnecting …",
+      "Back": "Connected again. Refreshing …",
+      "Refresh": "Refresh"
     }
   }
 }

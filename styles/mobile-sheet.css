@@ -18,7 +18,7 @@ body.mcs-active {
 
 /* Hide everything of the normal Foundry interface (and floating panels of other modules).
    Foundry windows (.application / .app: roll dialogs, dice entry, the dnd5e sheet) stay visible. */
-body.mcs-active > *:not(#mcs-root):not(#mcs-fab):not(#mcs-toasts):not(.mcs-modal-backdrop):not(#interface):not(.application):not(.app):not(#tooltip):not(.locked-tooltip):not(#context-menu):not(script):not(style):not(link):not(template),
+body.mcs-active > *:not(#mcs-root):not(#mcs-fab):not(#mcs-toasts):not(#mcs-offline):not(.mcs-modal-backdrop):not(#interface):not(.application):not(.app):not(#tooltip):not(.locked-tooltip):not(#context-menu):not(script):not(style):not(link):not(template),
 body.mcs-active #interface > *:not(.application):not(.app) {
   display: none !important;
 }
@@ -826,3 +826,21 @@ body.mcs-active .roll-resolver input { font-size: 18px; min-height: 40px; }
 .mcs-money-field input { min-height: 44px; font-size: 18px; text-align: center; border: 1px solid #bbb; border-radius: 10px; background: #fff; color: #1b1b1b; }
 .mcs-money-form .mcs-btn-row { display: flex; gap: 8px; margin-top: 10px; }
 .mcs-money-form .mcs-btn-row .mcs-btn { flex: 1; min-height: 44px; }
+
+/* Offline banner */
+#mcs-offline {
+  position: fixed; z-index: 100003;
+  top: calc(54px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 8px;
+  max-width: 94vw; padding: 8px 14px; border-radius: 999px;
+  font: 600 14px/1.2 system-ui, sans-serif; color: #fff; background: #b3261e;
+  box-shadow: 0 4px 14px rgba(0,0,0,.3);
+}
+#mcs-offline.mcs-offline-back { background: #1f6f3f; }
+#mcs-offline button {
+  min-height: 30px; padding: 0 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,.7);
+  background: transparent; color: #fff; font: inherit;
+}
+/* While offline nothing can be saved: keep reading and page tabs, block edits and rolls */
+body.mcs-offline #mcs-root :is(input, textarea, select, [contenteditable], button:not([data-action="page"])) { pointer-events: none; }
+body.mcs-offline #mcs-root .mcs-page { filter: grayscale(.6); }

@@ -1,6 +1,7 @@
 import { MODULE_ID, getSetting, setSetting, t, esc } from "./constants.mjs";
 import { openOptions, ownedCharacters, pickCharacter, rollToast, toast, closeModal } from "./ui.mjs";
 import { PaperSheet } from "./paper-sheet.mjs";
+import { ConnectionGuard } from "./connection.mjs";
 
 /**
  * Controls the "character sheet only" mode: a full-screen page showing one character.
@@ -26,6 +27,7 @@ export class SheetMode {
     this.#hideFoundryUI();
     this.#wrapNotifications();
     this.#registerHooks();
+    try { ConnectionGuard.install(); } catch(err) { console.error(err); }
     await this.selectActor();
   }
 
@@ -79,6 +81,8 @@ export class SheetMode {
         let text = String(message ?? "");
         // Foundry's "window too small" warning always appears on phones: not useful here
         if ( text.startsWith("ERROR.RESOLUTION") ) return original.call(this, message, type, options);
+        // Connection messages are shown by the offline banner instead
+        if ( ConnectionGuard.isCoreConnectionMessage(text) ) return original.call(this, message, type, options);
         if ( options?.localize || game.i18n.has?.(text) ) text = game.i18n.localize(text);
         const kind = type === "error" ? "error" : (type === "warning" ? "warning" : "info");
         toast(esc(text), kind, type === "error" ? 6000 : 4000);
