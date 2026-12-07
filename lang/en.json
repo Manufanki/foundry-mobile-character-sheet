@@ -1,0 +1,153 @@
+{
+  "MCS": {
+    "Close": "Close",
+    "Save": "Save",
+    "RollGeneric": "Roll",
+    "RollLog": "Roll log",
+    "RollLogEmpty": "No rolls yet.",
+    "DiceModeError": "Could not change the dice setting.",
+    "NoCharacters": "You don't own a character yet. Ask your GM to make you the owner of your character.",
+    "PickCharacter": "Choose your character",
+    "OpenSheet": "Open character sheet",
+    "Rest": "Rest",
+    "RestShort": "Short rest",
+    "RestLong": "Long rest",
+    "Mode": {
+      "ChooserTitle": "How do you want to play?",
+      "ChooserText": "Welcome, {name}! Choose how this device should open Foundry.",
+      "SheetOnly": "Character sheet only",
+      "SheetOnlyHint": "Fast and light: no map, music or video",
+      "Full": "Full Foundry",
+      "FullHint": "Map, chat, music and everything else",
+      "Remember": "Remember on this device",
+      "OpenSheetOnly": "Character sheet only"
+    },
+    "Settings": {
+      "MenuName": "Mobile character sheet",
+      "MenuLabel": "Options",
+      "MenuHint": "Character sheet only mode, sheet template and dice for this device.",
+      "StartMode": "When I log in",
+      "StartModeAsk": "Ask every time",
+      "StartModeSheet": "Always character sheet only",
+      "StartModeFull": "Always full Foundry"
+    },
+    "Options": {
+      "Title": "Options",
+      "Character": "Character",
+      "Template": "Sheet template",
+      "TemplatePaper": "Paper sheet (classic D&D)",
+      "TemplateDefault": "Foundry dnd5e sheet",
+      "Dice": "Dice",
+      "DiceVirtual": "Roll virtually",
+      "DiceManual": "Enter my real dice results",
+      "SkipDialogs": "Skip roll dialogs (no advantage/bonus prompt)",
+      "StartMode": "When I log in on this device",
+      "SwitchFull": "Open full Foundry now",
+      "SwitchSheet": "Character sheet only now"
+    },
+    "Page": {
+      "Main": "Character",
+      "Spells": "Spells",
+      "Background": "Background"
+    },
+    "Head": {
+      "CharacterName": "Character name",
+      "ClassLevel": "Class & level",
+      "Background": "Background",
+      "PlayerName": "Player name",
+      "Race": "Race",
+      "Alignment": "Alignment",
+      "XP": "Experience points"
+    },
+    "Stat": {
+      "Inspiration": "Inspiration",
+      "Proficiency": "Proficiency bonus",
+      "SavingThrows": "Saving throws",
+      "Skills": "Skills",
+      "Passive": "Passive wisdom (perception)",
+      "AC": "Armor class",
+      "Initiative": "Initiative",
+      "Speed": "Speed",
+      "HPMax": "Hit point maximum",
+      "HPCurrent": "Current hit points",
+      "HPTemp": "Temporary hit points",
+      "HitDice": "Hit dice",
+      "Total": "Total",
+      "DeathSaves": "Death saves",
+      "Successes": "Successes",
+      "Failures": "Failures"
+    },
+    "Persona": {
+      "Traits": "Personality traits",
+      "Ideals": "Ideals",
+      "Bonds": "Bonds",
+      "Flaws": "Flaws"
+    },
+    "Box": {
+      "Attacks": "Attacks & spellcasting",
+      "Features": "Features & traits",
+      "OtherProf": "Other proficiencies & languages",
+      "Equipment": "Equipment"
+    },
+    "Attack": {
+      "Name": "Name",
+      "Bonus": "Atk bonus",
+      "Damage": "Damage/type",
+      "Roll": "Attack",
+      "Healing": "Healing"
+    },
+    "Prof": {
+      "Armor": "Armor",
+      "Weapons": "Weapons",
+      "Tools": "Tools",
+      "Languages": "Languages",
+      "Resistances": "Resistances",
+      "Immunities": "Immunities",
+      "Vulnerabilities": "Vulnerabilities",
+      "ConditionImmunities": "Condition immunities"
+    },
+    "Roll": {
+      "Check": "Ability check",
+      "Save": "Saving throw"
+    },
+    "HP": {
+      "Title": "Hit points",
+      "Amount": "Amount",
+      "Damage": "Damage",
+      "Heal": "Heal",
+      "SetTemp": "Temp HP"
+    },
+    "Item": {
+      "Quantity": "Quantity",
+      "Uses": "Uses",
+      "Equipped": "Equipped"
+    },
+    "Spell": {
+      "Class": "Spellcasting class",
+      "Ability": "Spellcasting ability",
+      "SaveDC": "Spell save DC",
+      "AttackBonus": "Spell attack bonus",
+      "Cantrips": "Cantrips",
+      "SlotsTotal": "Slots total",
+      "SlotsExpended": "Slots expended",
+      "Prepared": "Prepared",
+      "Concentration": "Concentration",
+      "Ritual": "Ritual",
+      "Pact": "Pact slots",
+      "Level": "Level"
+    },
+    "Bio": {
+      "Age": "Age",
+      "Height": "Height",
+      "Weight": "Weight",
+      "Eyes": "Eyes",
+      "Skin": "Skin",
+      "Hair": "Hair",
+      "Appearance": "Character appearance",
+      "Allies": "Allies & organizations",
+      "Backstory": "Character backstory",
+      "AdditionalFeatures": "Additional features & traits",
+      "Treasure": "Treasure"
+    }
+  }
+}

@@ -1,0 +1,335 @@
+import { MODULE_ID, SESSION_CHOICE_KEY, getSetting, setSetting, t, esc } from "./constants.mjs";
+import { switchMode } from "./mode.mjs";
+
+/* -------------------------------------------- */
+/*  Modal                                       */
+/* -------------------------------------------- */
+
+let openModalEl = null;
+
+/**
+ * Open a simple modal panel.
+ * @param {object} options
+ * @param {string} options.title
+ * @param {string} options.content           HTML content
+ * @param {string} [options.cssClass]
+ * @param {boolean} [options.dismissible=true]
+ * @param {Function} [options.onRender]      Called with the panel element
+ * @param {Function} [options.onClose]
+ * @returns {HTMLElement}
+ */
+export function openModal({ title, content, cssClass="", dismissible=true, onRender, onClose }) {
+  closeModal();
+  const backdrop = document.createElement("div");
+  backdrop.className = `mcs-modal-backdrop ${cssClass}`;
+  backdrop.innerHTML = `
+    <div class="mcs-modal" role="dialog" aria-modal="true">
+      <header class="mcs-modal-header">
+        <h2>${esc(title)}</h2>
+        ${dismissible ? `<button type="button" class="mcs-icon-btn" data-modal-close aria-label="${esc(t("Close"))}">
+          <i class="fa-solid fa-xmark"></i></button>` : ""}
+      </header>
+      <div class="mcs-modal-body">${content}</div>
+    </div>`;
+  backdrop._onClose = onClose;
+  if ( dismissible ) {
+    backdrop.addEventListener("click", ev => {
+      if ( (ev.target === backdrop) || ev.target.closest("[data-modal-close]") ) closeModal();
+    });
+  }
+  document.body.append(backdrop);
+  openModalEl = backdrop;
+  onRender?.(backdrop.querySelector(".mcs-modal"));
+  return backdrop;
+}
+
+export function closeModal() {
+  if ( !openModalEl ) return;
+  const el = openModalEl;
+  openModalEl = null;
+  el.remove();
+  el._onClose?.();
+}
+
+/**
+ * Show a list of choices and resolve with the chosen value (or null).
+ * @param {string} title
+ * @param {{label: string, value: string, icon?: string}[]} choices
+ */
+export function chooseAction(title, choices) {
+  return new Promise(resolve => {
+    let resolved = false;
+    const content = `<div class="mcs-action-list">${choices.map(c => `
+      <button type="button" class="mcs-btn mcs-btn-block" data-value="${esc(c.value)}">
+        ${c.icon ? `<i class="${esc(c.icon)}"></i>` : ""} ${esc(c.label)}
+      </button>`).join("")}</div>`;
+    openModal({
+      title, content, cssClass: "mcs-action-sheet",
+      onRender: el => el.querySelectorAll("[data-value]").forEach(b => b.addEventListener("click", () => {
+        resolved = true;
+        closeModal();
+        resolve(b.dataset.value);
+      })),
+      onClose: () => { if ( !resolved ) resolve(null); }
+    });
+  });
+}
+
+/* -------------------------------------------- */
+/*  Toasts                                      */
+/* -------------------------------------------- */
+
+const rollLog = [];
+
+function toastContainer() {
+  let el = document.getElementById("mcs-toasts");
+  if ( !el ) {
+    el = document.createElement("div");
+    el.id = "mcs-toasts";
+    document.body.append(el);
+  }
+  return el;
+}
+
+/**
+ * Show a short message at the bottom of the screen.
+ * @param {string} html
+ * @param {string} [type]  info | warning | error | roll
+ * @param {number} [duration]
+ */
+export function toast(html, type="info", duration=4000) {
+  const el = document.createElement("div");
+  el.className = `mcs-toast mcs-toast-${type}`;
+  el.innerHTML = html;
+  el.addEventListener("click", () => el.remove());
+  const container = toastContainer();
+  container.append(el);
+  while ( container.children.length > 4 ) container.firstElementChild.remove();
+  setTimeout(() => el.classList.add("fade"), duration);
+  setTimeout(() => el.remove(), duration + 600);
+}
+
+/** Show a toast for a roll result and remember it in the roll log. */
+export function rollToast(message) {
+  const rolls = message.rolls ?? [];
+  if ( !rolls.length ) return;
+  const flavor = message.flavor || rolls[0]?.options?.flavor || "";
+  const totals = rolls.map(r => {
+    const dice = r.dice?.flatMap(d => d.results?.filter(x => x.active !== false).map(x => x.result) ?? []) ?? [];
+    return { total: r.total, formula: r.formula, dice };
+  });
+  const entry = { flavor: flavor.replace(/<[^>]*>/g, ""), totals, time: new Date() };
+  rollLog.unshift(entry);
+  rollLog.length = Math.min(rollLog.length, 30);
+  const totalsHtml = totals.map(x => `<span class="mcs-toast-total">${esc(x.total)}</span>`).join(" / ");
+  const detail = totals.map(x => `${esc(x.formula)}${x.dice.length ? ` [${x.dice.join(", ")}]` : ""}`).join(" · ");
+  toast(`<div class="mcs-toast-title">${esc(entry.flavor || t("RollGeneric"))}</div>
+    <div class="mcs-toast-line">${totalsHtml}<span class="mcs-toast-detail">${detail}</span></div>`, "roll", 6000);
+}
+
+export function showRollLog() {
+  const content = rollLog.length ? `<ul class="mcs-roll-log">${rollLog.map(e => `
+    <li><div class="mcs-roll-log-head"><strong>${esc(e.flavor || t("RollGeneric"))}</strong>
+      <span>${e.time.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span></div>
+      <div>${e.totals.map(x => `<span class="mcs-toast-total">${esc(x.total)}</span>
+        <span class="mcs-toast-detail">${esc(x.formula)}${x.dice.length ? ` [${x.dice.join(", ")}]` : ""}</span>`).join("<br>")}
+      </div></li>`).join("")}</ul>` : `<p class="mcs-empty">${esc(t("RollLogEmpty"))}</p>`;
+  openModal({ title: t("RollLog"), content });
+}
+
+/* -------------------------------------------- */
+/*  Mode chooser (after login)                  */
+/* -------------------------------------------- */
+
+/** @returns {Promise<{choice: "sheet"|"full", remember: boolean}>} */
+export function showModeChooser() {
+  return new Promise(resolve => {
+    const content = `
+      <p>${esc(t("Mode.ChooserText", { name: game.user.name }))}</p>
+      <div class="mcs-mode-buttons">
+        <button type="button" class="mcs-btn mcs-btn-primary mcs-mode-btn" data-choice="sheet">
+          <i class="fa-solid fa-scroll"></i><span>${esc(t("Mode.SheetOnly"))}</span>
+          <small>${esc(t("Mode.SheetOnlyHint"))}</small>
+        </button>
+        <button type="button" class="mcs-btn mcs-mode-btn" data-choice="full">
+          <i class="fa-solid fa-map"></i><span>${esc(t("Mode.Full"))}</span>
+          <small>${esc(t("Mode.FullHint"))}</small>
+        </button>
+      </div>
+      <label class="mcs-check"><input type="checkbox" name="remember" checked> ${esc(t("Mode.Remember"))}</label>`;
+    openModal({
+      title: t("Mode.ChooserTitle"), content, dismissible: false, cssClass: "mcs-mode-chooser",
+      onRender: el => el.querySelectorAll("[data-choice]").forEach(b => b.addEventListener("click", () => {
+        const remember = el.querySelector("input[name=remember]").checked;
+        closeModal();
+        resolve({ choice: b.dataset.choice, remember });
+      }))
+    });
+  });
+}
+
+/* -------------------------------------------- */
+/*  Characters                                  */
+/* -------------------------------------------- */
+
+/** Characters this user owns explicitly (GMs: all owned characters). */
+export function ownedCharacters() {
+  const user = game.user;
+  const list = game.actors.filter(a => (a.type === "character") && (user.isGM
+    ? a.isOwner
+    : (a.ownership?.[user.id] === CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER)));
+  if ( user.character && !list.includes(user.character) && user.character.isOwner ) list.unshift(user.character);
+  return list.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** @returns {Promise<Actor|null>} */
+export function pickCharacter(characters) {
+  return new Promise(resolve => {
+    let resolved = false;
+    const content = characters.length ? `<div class="mcs-char-list">${characters.map(a => `
+      <button type="button" class="mcs-char-card" data-actor-id="${a.id}">
+        <img src="${esc(a.img)}" alt="">
+        <span class="mcs-char-name">${esc(a.name)}</span>
+        <span class="mcs-char-sub">${esc(Object.values(a.classes ?? {}).map(c => `${c.name} ${c.system.levels}`).join(" / "))}</span>
+      </button>`).join("")}</div>`
+      : `<p class="mcs-empty">${esc(t("NoCharacters"))}</p>`;
+    openModal({
+      title: t("PickCharacter"), content, dismissible: false, cssClass: "mcs-picker",
+      onRender: el => el.querySelectorAll("[data-actor-id]").forEach(b => b.addEventListener("click", () => {
+        resolved = true;
+        closeModal();
+        resolve(game.actors.get(b.dataset.actorId) ?? null);
+      })),
+      onClose: () => { if ( !resolved ) resolve(null); }
+    });
+  });
+}
+
+/* -------------------------------------------- */
+/*  Dice mode                                   */
+/* -------------------------------------------- */
+
+/** Our own manual-entry method, so players don't need Foundry's "Manual rolls" permission. */
+export const MANUAL_METHOD = "mcsManual";
+
+/** Register the manual dice method. Call during "init". */
+export function registerManualDice() {
+  try {
+    const fulfillment = CONFIG.Dice.fulfillment;
+    if ( !fulfillment?.methods ) return;
+    fulfillment.methods[MANUAL_METHOD] = {
+      label: "MCS.Options.DiceManual",
+      icon: '<i class="fa-solid fa-keyboard"></i>',
+      interactive: true,
+      resolver: foundry.applications.dice?.RollResolver
+    };
+  } catch(err) {
+    console.warn(`${MODULE_ID} | Could not register manual dice`, err);
+  }
+}
+
+/**
+ * Switch this device between virtual dice and manual entry of real dice results.
+ * Uses Foundry's dice fulfillment: an interactive method makes Foundry show a popup to type in the results.
+ * @param {"virtual"|"manual"} mode
+ */
+export async function applyDiceMode(mode) {
+  try {
+    const dice = Object.keys(CONFIG.Dice.fulfillment?.dice ?? {})
+      .concat(["d4", "d6", "d8", "d10", "d12", "d20", "d100"])
+      .filter((d, i, arr) => arr.indexOf(d) === i);
+    const current = foundry.utils.deepClone(game.settings.get("core", "diceConfiguration") ?? {});
+    for ( const d of dice ) {
+      if ( mode === "manual" ) current[d] = MANUAL_METHOD;
+      else if ( [MANUAL_METHOD, "manual"].includes(current[d]) ) current[d] = "";
+    }
+    await game.settings.set("core", "diceConfiguration", current);
+  } catch(err) {
+    console.error(`${MODULE_ID} | Could not change dice configuration`, err);
+    ui.notifications.error(t("DiceModeError"));
+  }
+}
+
+/* -------------------------------------------- */
+/*  Options                                     */
+/* -------------------------------------------- */
+
+/**
+ * Open the options panel.
+ * @param {object} [hooks]
+ * @param {Function} [hooks.onChange]  Called with the key of the changed option while in sheet mode.
+ * @param {boolean} [hooks.inSheetMode]
+ */
+export function openOptions({ onChange, inSheetMode=false }={}) {
+  const characters = ownedCharacters();
+  const actorId = getSetting("actorId");
+  const opt = (value, current, label) => `<option value="${esc(value)}" ${value === current ? "selected" : ""}>${esc(label)}</option>`;
+  const template = getSetting("template");
+  const dice = getSetting("diceMode");
+  const startMode = getSetting("startMode");
+  const content = `
+    <form class="mcs-options">
+      ${characters.length > 1 ? `<label class="mcs-field"><span>${esc(t("Options.Character"))}</span>
+        <select name="actorId">${characters.map(a => opt(a.id, actorId, a.name)).join("")}</select></label>` : ""}
+      <fieldset class="mcs-field">
+        <legend>${esc(t("Options.Template"))}</legend>
+        <label class="mcs-radio"><input type="radio" name="template" value="paper" ${template === "paper" ? "checked" : ""}>
+          ${esc(t("Options.TemplatePaper"))}</label>
+        <label class="mcs-radio"><input type="radio" name="template" value="dnd5e" ${template === "dnd5e" ? "checked" : ""}>
+          ${esc(t("Options.TemplateDefault"))}</label>
+      </fieldset>
+      <fieldset class="mcs-field">
+        <legend>${esc(t("Options.Dice"))}</legend>
+        <label class="mcs-radio"><input type="radio" name="diceMode" value="virtual" ${dice === "virtual" ? "checked" : ""}>
+          ${esc(t("Options.DiceVirtual"))}</label>
+        <label class="mcs-radio"><input type="radio" name="diceMode" value="manual" ${dice === "manual" ? "checked" : ""}>
+          ${esc(t("Options.DiceManual"))}</label>
+      </fieldset>
+      <label class="mcs-check"><input type="checkbox" name="skipRollDialogs" ${getSetting("skipRollDialogs") ? "checked" : ""}>
+        ${esc(t("Options.SkipDialogs"))}</label>
+      <label class="mcs-field"><span>${esc(t("Options.StartMode"))}</span>
+        <select name="startMode">
+          ${opt("ask", startMode, t("Settings.StartModeAsk"))}
+          ${opt("sheet", startMode, t("Settings.StartModeSheet"))}
+          ${opt("full", startMode, t("Settings.StartModeFull"))}
+        </select></label>
+      <div class="mcs-options-actions">
+        ${inSheetMode
+          ? `<button type="button" class="mcs-btn" data-switch="full"><i class="fa-solid fa-map"></i> ${esc(t("Options.SwitchFull"))}</button>`
+          : `<button type="button" class="mcs-btn mcs-btn-primary" data-switch="sheet"><i class="fa-solid fa-scroll"></i> ${esc(t("Options.SwitchSheet"))}</button>`}
+        ${inSheetMode ? `<button type="button" class="mcs-btn" data-action="roll-log"><i class="fa-solid fa-dice-d20"></i> ${esc(t("RollLog"))}</button>` : ""}
+      </div>
+    </form>`;
+
+  openModal({
+    title: t("Options.Title"), content, cssClass: "mcs-options-modal",
+    onRender: el => {
+      const form = el.querySelector("form");
+      form.addEventListener("change", async ev => {
+        const input = ev.target;
+        const key = input.name;
+        let value = input.type === "checkbox" ? input.checked : input.value;
+        if ( !key ) return;
+        await setSetting(key, value);
+        if ( key === "diceMode" ) await applyDiceMode(value);
+        onChange?.(key, value);
+      });
+      el.querySelectorAll("[data-switch]").forEach(b => b.addEventListener("click", async () => {
+        const choice = b.dataset.switch;
+        if ( (choice === "full") && (getSetting("startMode") === "sheet") ) await setSetting("startMode", "ask");
+        sessionStorage.setItem(SESSION_CHOICE_KEY, choice);
+        switchMode(choice);
+      }));
+      el.querySelector("[data-action=roll-log]")?.addEventListener("click", () => showRollLog());
+    }
+  });
+}
+
+/** Used by the module settings menu (Configure Settings → Mobile Character Sheet). */
+export class OptionsMenuStub {
+  render() {
+    openOptions({ inSheetMode: document.body.classList.contains("mcs-active") });
+    return this;
+  }
+  close() { closeModal(); }
+}

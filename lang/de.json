@@ -1,0 +1,153 @@
+{
+  "MCS": {
+    "Close": "Schließen",
+    "Save": "Speichern",
+    "RollGeneric": "Wurf",
+    "RollLog": "Wurfprotokoll",
+    "RollLogEmpty": "Noch keine Würfe.",
+    "DiceModeError": "Die Würfeleinstellung konnte nicht geändert werden.",
+    "NoCharacters": "Du besitzt noch keinen Charakter. Bitte deine Spielleitung, dich als Besitzer deines Charakters einzutragen.",
+    "PickCharacter": "Wähle deinen Charakter",
+    "OpenSheet": "Charakterbogen öffnen",
+    "Rest": "Rast",
+    "RestShort": "Kurze Rast",
+    "RestLong": "Lange Rast",
+    "Mode": {
+      "ChooserTitle": "Wie möchtest du spielen?",
+      "ChooserText": "Willkommen, {name}! Wähle, wie Foundry auf diesem Gerät starten soll.",
+      "SheetOnly": "Nur Charakterbogen",
+      "SheetOnlyHint": "Schnell und leicht: ohne Karte, Musik und Video",
+      "Full": "Komplettes Foundry",
+      "FullHint": "Karte, Chat, Musik und alles andere",
+      "Remember": "Auf diesem Gerät merken",
+      "OpenSheetOnly": "Nur Charakterbogen"
+    },
+    "Settings": {
+      "MenuName": "Mobiler Charakterbogen",
+      "MenuLabel": "Optionen",
+      "MenuHint": "Nur-Charakterbogen-Modus, Vorlage und Würfel für dieses Gerät.",
+      "StartMode": "Beim Einloggen",
+      "StartModeAsk": "Jedes Mal fragen",
+      "StartModeSheet": "Immer nur Charakterbogen",
+      "StartModeFull": "Immer komplettes Foundry"
+    },
+    "Options": {
+      "Title": "Optionen",
+      "Character": "Charakter",
+      "Template": "Vorlage",
+      "TemplatePaper": "Papierbogen (klassisches D&D)",
+      "TemplateDefault": "Foundry-dnd5e-Bogen",
+      "Dice": "Würfel",
+      "DiceVirtual": "Virtuell würfeln",
+      "DiceManual": "Echte Würfelergebnisse eingeben",
+      "SkipDialogs": "Wurfdialoge überspringen (kein Vorteil/Bonus-Fenster)",
+      "StartMode": "Beim Einloggen auf diesem Gerät",
+      "SwitchFull": "Jetzt komplettes Foundry öffnen",
+      "SwitchSheet": "Jetzt nur Charakterbogen"
+    },
+    "Page": {
+      "Main": "Charakter",
+      "Spells": "Zauber",
+      "Background": "Hintergrund"
+    },
+    "Head": {
+      "CharacterName": "Charaktername",
+      "ClassLevel": "Klasse & Stufe",
+      "Background": "Hintergrund",
+      "PlayerName": "Spielername",
+      "Race": "Volk",
+      "Alignment": "Gesinnung",
+      "XP": "Erfahrungspunkte"
+    },
+    "Stat": {
+      "Inspiration": "Inspiration",
+      "Proficiency": "Übungsbonus",
+      "SavingThrows": "Rettungswürfe",
+      "Skills": "Fertigkeiten",
+      "Passive": "Passive Weisheit (Wahrnehmung)",
+      "AC": "Rüstungsklasse",
+      "Initiative": "Initiative",
+      "Speed": "Bewegung",
+      "HPMax": "Trefferpunkte-Maximum",
+      "HPCurrent": "Aktuelle Trefferpunkte",
+      "HPTemp": "Temporäre Trefferpunkte",
+      "HitDice": "Trefferwürfel",
+      "Total": "Gesamt",
+      "DeathSaves": "Todesrettungswürfe",
+      "Successes": "Erfolge",
+      "Failures": "Fehlschläge"
+    },
+    "Persona": {
+      "Traits": "Persönlichkeitsmerkmale",
+      "Ideals": "Ideale",
+      "Bonds": "Bindungen",
+      "Flaws": "Makel"
+    },
+    "Box": {
+      "Attacks": "Angriffe & Zauberwirken",
+      "Features": "Merkmale & Fähigkeiten",
+      "OtherProf": "Weitere Übung & Sprachen",
+      "Equipment": "Ausrüstung"
+    },
+    "Attack": {
+      "Name": "Name",
+      "Bonus": "Angriff",
+      "Damage": "Schaden/Art",
+      "Roll": "Angriff",
+      "Healing": "Heilung"
+    },
+    "Prof": {
+      "Armor": "Rüstung",
+      "Weapons": "Waffen",
+      "Tools": "Werkzeuge",
+      "Languages": "Sprachen",
+      "Resistances": "Resistenzen",
+      "Immunities": "Immunitäten",
+      "Vulnerabilities": "Anfälligkeiten",
+      "ConditionImmunities": "Zustandsimmunitäten"
+    },
+    "Roll": {
+      "Check": "Attributswurf",
+      "Save": "Rettungswurf"
+    },
+    "HP": {
+      "Title": "Trefferpunkte",
+      "Amount": "Betrag",
+      "Damage": "Schaden",
+      "Heal": "Heilen",
+      "SetTemp": "Temp. TP"
+    },
+    "Item": {
+      "Quantity": "Anzahl",
+      "Uses": "Ladungen",
+      "Equipped": "Ausgerüstet"
+    },
+    "Spell": {
+      "Class": "Zauberklasse",
+      "Ability": "Zauberattribut",
+      "SaveDC": "Zauber-SG",
+      "AttackBonus": "Zauberangriffsbonus",
+      "Cantrips": "Zaubertricks",
+      "SlotsTotal": "Plätze gesamt",
+      "SlotsExpended": "Verbraucht",
+      "Prepared": "Vorbereitet",
+      "Concentration": "Konzentration",
+      "Ritual": "Ritual",
+      "Pact": "Paktplätze",
+      "Level": "Grad"
+    },
+    "Bio": {
+      "Age": "Alter",
+      "Height": "Größe",
+      "Weight": "Gewicht",
+      "Eyes": "Augen",
+      "Skin": "Haut",
+      "Hair": "Haare",
+      "Appearance": "Aussehen",
+      "Allies": "Verbündete & Organisationen",
+      "Backstory": "Hintergrundgeschichte",
+      "AdditionalFeatures": "Weitere Merkmale & Fähigkeiten",
+      "Treasure": "Schätze"
+    }
+  }
+}
