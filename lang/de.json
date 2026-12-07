@@ -168,6 +168,14 @@
       "Title": "Notizen",
       "Placeholder": "Wichtiges, das du dir merken willst …",
       "Hint": "Wird automatisch am Charakter gespeichert."
+    },
+    "Money": {
+      "Title": "Geld ändern",
+      "Edit": "Ändern",
+      "Add": "Hinzufügen",
+      "Remove": "Abziehen",
+      "Hint": "Beträge eingeben, dann hinzufügen oder abziehen. Fehlende Münzen werden aus größeren gewechselt.",
+      "NotEnough": "Nicht genug Geld."
     }
   }
 }

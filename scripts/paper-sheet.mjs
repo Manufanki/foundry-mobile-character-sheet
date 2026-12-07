@@ -207,7 +207,9 @@ export class PaperSheet {
       }).join("")}</div>` : `<p class="mcs-empty">—</p>`;
 
     const coins = ctx.currencies.map(c => `<label class="mcs-coin"><span>${esc(c.label)}</span>
-      ${this.#input(`system.currency.${c.key}`, c.value, { type: "number" })}</label>`).join("");
+      ${this.#input(`system.currency.${c.key}`, c.value, { type: "number" })}</label>`).join("")
+      + `<button type="button" class="mcs-coin-edit" data-action="money" title="${esc(t("Money.Title"))}">
+        <i class="fa-solid fa-coins"></i> ${esc(t("Money.Edit"))}</button>`;
 
     const profs = ctx.proficiencies.map(p => `<p><strong>${esc(game.i18n.localize(p.label))}:</strong> ${esc(p.values)}</p>`).join("");
 
@@ -491,6 +493,7 @@ export class PaperSheet {
       case "log": return showRollLog();
       case "add": return this.#openAdd();
       case "notes": return this.#openNotes();
+      case "money": return this.#openMoney();
     }
   }
 
@@ -800,6 +803,89 @@ export class PaperSheet {
         setTimeout(() => search.focus(), 50);
       }
     });
+  }
+
+  /** Add or subtract coins. Missing coins are taken by breaking larger coins. */
+  #openMoney() {
+    const config = CONFIG.DND5E.currencies ?? {};
+    // Largest coin first (smallest conversion value relative to gold)
+    const keys = Object.keys(config).sort((a, b) => (config[a].conversion ?? 1) - (config[b].conversion ?? 1));
+    const label = k => game.i18n.localize(config[k]?.abbreviation ?? "") || k.toUpperCase();
+    const current = this.actor.system.currency ?? {};
+    const fields = keys.map(k => `<label class="mcs-money-field">
+        <span class="mcs-money-label">${esc(label(k))}</span>
+        <small>${esc(String(current[k] ?? 0))}</small>
+        <input type="number" name="${k}" min="0" step="1" inputmode="numeric" placeholder="0">
+      </label>`).join("");
+    openModal({
+      title: t("Money.Title"),
+      cssClass: "mcs-money-modal",
+      content: `<form class="mcs-money-form">
+          <div class="mcs-money-grid">${fields}</div>
+          <p class="mcs-hint">${esc(t("Money.Hint"))}</p>
+          <div class="mcs-btn-row">
+            <button type="submit" class="mcs-btn" data-mode="remove"><i class="fa-solid fa-minus"></i> ${esc(t("Money.Remove"))}</button>
+            <button type="submit" class="mcs-btn mcs-btn-primary" data-mode="add"><i class="fa-solid fa-plus"></i> ${esc(t("Money.Add"))}</button>
+          </div>
+        </form>`,
+      onRender: el => {
+        const form = el.querySelector("form");
+        form.addEventListener("submit", async ev => {
+          ev.preventDefault();
+          const mode = ev.submitter?.dataset.mode ?? "add";
+          const amounts = Object.fromEntries(keys.map(k => [k, Math.max(0, Math.floor(Number(form.elements[k].value) || 0))]));
+          if ( !Object.values(amounts).some(v => v > 0) ) return;
+          const result = PaperSheet.changeMoney(this.actor.system.currency ?? {}, amounts, mode === "add" ? 1 : -1, keys, config);
+          if ( !result ) return toast(esc(t("Money.NotEnough")), "warning", 3000);
+          closeModal();
+          const update = Object.fromEntries(keys.map(k => [`system.currency.${k}`, result[k]]));
+          await this.#run(() => this.actor.update(update));
+        });
+        setTimeout(() => el.querySelector("input")?.focus(), 50);
+      }
+    });
+  }
+
+  /**
+   * Apply a coin change. When subtracting more coins of one kind than the character has,
+   * larger coins are broken into smaller ones (and smaller coins combined if nothing larger is left).
+   * @returns {object|null}  The new purse, or null if there is not enough money.
+   */
+  static changeMoney(purse, amounts, sign, keys, config) {
+    const out = Object.fromEntries(keys.map(k => [k, Math.max(0, Number(purse[k]) || 0)]));
+    if ( sign > 0 ) {
+      for ( const k of keys ) out[k] += amounts[k];
+      return out;
+    }
+    const conv = k => config[k]?.conversion ?? 1;  // coins of this kind per gold piece
+    for ( const k of keys ) out[k] -= amounts[k];
+    // Break larger coins to cover any negative count
+    for ( let i = keys.length - 1; i >= 0; i-- ) {
+      const k = keys[i];
+      for ( let j = i - 1; (j >= 0) && (out[k] < 0); j-- ) {
+        const big = keys[j];
+        const per = conv(k) / conv(big);  // small coins per big coin
+        if ( !Number.isInteger(per) || (per < 1) ) continue;
+        const need = Math.ceil(-out[k] / per);
+        const take = Math.min(need, out[big]);
+        out[big] -= take;
+        out[k] += take * per;
+      }
+    }
+    if ( keys.every(k => out[k] >= 0) ) return out;
+    // Still short: pay with the total value, change given in the largest coins possible
+    const value = k => 1 / conv(k);
+    let total = keys.reduce((sum, k) => sum + ((Number(purse[k]) || 0) - amounts[k]) * value(k), 0);
+    if ( total < -1e-9 ) return null;
+    const smallest = keys[keys.length - 1];
+    let rest = Math.round(total * conv(smallest));  // in smallest coins
+    const result = {};
+    for ( const k of keys ) {
+      const per = Math.round(conv(smallest) / conv(k));
+      result[k] = Math.floor(rest / per);
+      rest -= result[k] * per;
+    }
+    return result;
   }
 
   async #openRest() {

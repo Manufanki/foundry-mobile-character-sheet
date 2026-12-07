@@ -787,6 +787,8 @@ button.mcs-box { width: 100%; }
 
 /* Foundry windows (roll dialogs, dice entry) above the sheet, sized for touch */
 body.mcs-active .application:not(.mcs-fullscreen) { max-width: 96vw; }
+body.mcs-active .application:not(.mcs-fullscreen):not(.minimized) { height: auto !important; max-height: 92dvh; min-height: 0; }
+body.mcs-active .application:not(.mcs-fullscreen):not(.minimized) > .window-content { flex: 1 1 auto; overflow-y: auto; min-height: 0; }
 body.mcs-active .roll-resolver input { font-size: 18px; min-height: 40px; }
 .mcs-seg input::before, .mcs-seg input::after, .mcs-switch input::before, .mcs-switch input::after { display: none !important; content: none !important; }
 
@@ -810,3 +812,17 @@ body.mcs-active .roll-resolver input { font-size: 18px; min-height: 40px; }
 /* Notes */
 .mcs-notes-text { width: 100%; min-height: 45dvh; font-size: 16px; line-height: 1.4; padding: 10px; border: 1px solid #bbb; border-radius: 10px; background: #fffdf5; color: #1b1b1b; resize: vertical; }
 .mcs-hint { font-size: 12px; color: #888; margin: 6px 0 0 !important; }
+
+/* Money */
+.mcs-coin-edit {
+  display: flex; align-items: center; justify-content: center; gap: 4px;
+  min-height: 28px; padding: 0 .4em; font-size: .72em; font-weight: bold; text-transform: uppercase;
+  border: 1.5px dashed var(--mcs-ink); border-radius: .5em; background: transparent; color: var(--mcs-ink);
+}
+.mcs-money-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(5.5em, 1fr)); gap: 8px; }
+.mcs-money-field { display: flex; flex-direction: column; align-items: stretch; gap: 2px; text-align: center; }
+.mcs-money-label { font-weight: bold; text-transform: uppercase; }
+.mcs-money-field small { opacity: .6; }
+.mcs-money-field input { min-height: 44px; font-size: 18px; text-align: center; border: 1px solid #bbb; border-radius: 10px; background: #fff; color: #1b1b1b; }
+.mcs-money-form .mcs-btn-row { display: flex; gap: 8px; margin-top: 10px; }
+.mcs-money-form .mcs-btn-row .mcs-btn { flex: 1; min-height: 44px; }

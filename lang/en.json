@@ -168,6 +168,14 @@
       "Title": "Notes",
       "Placeholder": "Important things to remember …",
       "Hint": "Saved automatically on the character."
+    },
+    "Money": {
+      "Title": "Change money",
+      "Edit": "Edit",
+      "Add": "Add",
+      "Remove": "Subtract",
+      "Hint": "Enter amounts, then add or subtract them. Missing coins are changed from larger ones.",
+      "NotEnough": "Not enough money."
     }
   }
 }

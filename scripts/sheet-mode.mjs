@@ -123,7 +123,14 @@ export class SheetMode {
 
     // The dnd5e sheet in the default template: keep it full screen
     Hooks.on("renderApplicationV2", app => {
-      if ( app === this.defaultSheet ) app.element?.classList.add("mcs-fullscreen");
+      if ( app === this.defaultSheet ) return app.element?.classList.add("mcs-fullscreen");
+      // Roll dialogs can be measured before all their parts are laid out, which leaves them
+      // squashed. Let them size to their content once rendered.
+      if ( app.hasFrame && !app.minimized ) {
+        requestAnimationFrame(() => {
+          try { if ( app.rendered ) app.setPosition({ height: "auto" }); } catch(err) { /* ignore */ }
+        });
+      }
     });
     Hooks.on("closeApplicationV2", app => {
       if ( (app === this.defaultSheet) && !this.#closingDefault ) {
