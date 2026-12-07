@@ -18,8 +18,7 @@ body.mcs-active {
 
 /* Hide everything of the normal Foundry interface (and floating panels of other modules).
    Foundry windows (.application / .app: roll dialogs, dice entry, the dnd5e sheet) stay visible. */
-body.mcs-active > *:not(#mcs-root):not(#mcs-fab):not(#mcs-toasts):not(.mcs-modal-backdrop):not(#interface)
-  :not(.application):not(.app):not(#tooltip):not(.locked-tooltip):not(#context-menu):not(script):not(style):not(link):not(template),
+body.mcs-active > *:not(#mcs-root):not(#mcs-fab):not(#mcs-toasts):not(.mcs-modal-backdrop):not(#interface):not(.application):not(.app):not(#tooltip):not(.locked-tooltip):not(#context-menu):not(script):not(style):not(link):not(template),
 body.mcs-active #interface > *:not(.application):not(.app) {
   display: none !important;
 }
@@ -298,7 +297,15 @@ button.mcs-box { width: 100%; }
 .mcs-inspiration.on .mcs-inline-value { color: #c98a00; }
 
 .mcs-rows { list-style: none; margin: 0; padding: 0; }
+.mcs-row-wrap { display: flex; align-items: center; }
+.mcs-prof-btn {
+  flex: 0 0 auto;
+  width: 2em; height: 2em; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: none; background: none;
+}
 .mcs-row {
+  flex: 1; min-width: 0;
   width: 100%;
   display: flex; align-items: center; gap: .45em;
   border: none; background: none;
@@ -648,7 +655,13 @@ button.mcs-box { width: 100%; }
   padding: 10px 10px 10px 16px;
   border-bottom: 1px solid #ddd;
 }
-.mcs-modal-header h2 { margin: 0; border: none; font-size: 18px; font-weight: bold; }
+.mcs-modal-header h2 {
+  margin: 0; border: none; padding: 0;
+  font-family: "Signika", "Helvetica Neue", Arial, sans-serif;
+  font-size: 19px; font-weight: bold;
+  color: #1b1b1b; text-shadow: none;
+}
+.mcs-modal, .mcs-modal-body { color: #1b1b1b; }
 .mcs-modal-body { padding: 14px 16px 16px; overflow: auto; font-size: 15px; }
 .mcs-modal-body p { margin: 0 0 10px; }
 

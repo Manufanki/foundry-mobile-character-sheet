@@ -131,8 +131,10 @@ export class PaperSheet {
     return `<textarea class="mcs-textarea ${cls}" data-field="${esc(field)}" rows="3">${esc(value)}</textarea>`;
   }
 
-  #profDot(level) {
-    return `<span class="mcs-prof ${PROF_ICONS[level] ?? (level ? "full" : "")}"></span>`;
+  #profDot(level, action, key) {
+    const cls = PROF_ICONS[level] ?? (level ? "full" : "");
+    return `<button type="button" class="mcs-prof-btn" data-action="${action}" data-key="${key}" aria-label="${esc(t("Stat.Proficiency"))}">
+      <span class="mcs-prof ${cls}"></span></button>`;
   }
 
   #header(ctx) {
@@ -172,13 +174,15 @@ export class PaperSheet {
       </button>`).join("");
 
     const saves = ctx.abilities.map(a => `
-      <li><button type="button" class="mcs-row" data-action="save" data-key="${a.key}">
-        ${this.#profDot(a.saveProf)}<span class="mcs-row-mod">${esc(signed(a.save))}</span>
+      <li class="mcs-row-wrap">${this.#profDot(a.saveProf, "prof-save", a.key)}
+        <button type="button" class="mcs-row" data-action="save" data-key="${a.key}">
+        <span class="mcs-row-mod">${esc(signed(a.save))}</span>
         <span class="mcs-row-name">${esc(a.label)}</span></button></li>`).join("");
 
     const skills = ctx.skills.map(s => `
-      <li><button type="button" class="mcs-row" data-action="skill" data-key="${s.key}">
-        ${this.#profDot(s.prof)}<span class="mcs-row-mod">${esc(signed(s.total))}</span>
+      <li class="mcs-row-wrap">${this.#profDot(s.prof, "prof-skill", s.key)}
+        <button type="button" class="mcs-row" data-action="skill" data-key="${s.key}">
+        <span class="mcs-row-mod">${esc(signed(s.total))}</span>
         <span class="mcs-row-name">${esc(s.label)} <small>(${esc(s.ability)})</small></span></button></li>`).join("");
 
     const pips = (type, count) => [0, 1, 2].map(i => `<button type="button" class="mcs-pip ${i < count ? "on" : ""}"
@@ -447,6 +451,19 @@ export class PaperSheet {
         const current = actor.system.attributes.death?.[type] ?? 0;
         const value = index < current ? index : index + 1;
         return this.#run(() => actor.update({ [`system.attributes.death.${type}`]: value }));
+      }
+      case "prof-skill": {
+        // Cycle like the dnd5e sheet: none → proficient → expertise → half → none
+        const key = target.dataset.key;
+        const current = Number(actor.system._source?.skills?.[key]?.value ?? actor.system.skills?.[key]?.value ?? 0);
+        const order = [0, 1, 2, 0.5];
+        const next = order[(order.indexOf(current) + 1) % order.length] ?? 0;
+        return this.#run(() => actor.update({ [`system.skills.${key}.value`]: next }));
+      }
+      case "prof-save": {
+        const key = target.dataset.key;
+        const current = Number(actor.system._source?.abilities?.[key]?.proficient ?? actor.system.abilities?.[key]?.proficient ?? 0);
+        return this.#run(() => actor.update({ [`system.abilities.${key}.proficient`]: current ? 0 : 1 }));
       }
       case "slot": return this.#toggleSlot(target);
       case "prepare": {
