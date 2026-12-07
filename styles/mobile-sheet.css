@@ -473,8 +473,6 @@ button.mcs-box { width: 100%; }
   display: flex; align-items: center; justify-content: center;
   border: 2px solid var(--mcs-ink); border-radius: .35em;
   font-weight: bold; font-size: 1.05em;
-  clip-path: polygon(0 0, 80% 0, 100% 50%, 80% 100%, 0 100%);
-  padding-right: .3em;
 }
 .mcs-slots-total, .mcs-slots-used {
   display: flex; flex-direction: column;
