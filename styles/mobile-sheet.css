@@ -297,6 +297,11 @@ button.mcs-box { width: 100%; }
 .mcs-inspiration.on .mcs-inline-value { color: #c98a00; }
 
 .mcs-rows { list-style: none; margin: 0; padding: 0; }
+.mcs-rows-2col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: .3em; }
+.mcs-rows-2col .mcs-row { font-size: .74em; gap: .3em; min-height: 1.7em; }
+.mcs-rows-2col .mcs-row-mod { min-width: 1.7em; }
+.mcs-rows-2col .mcs-row-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mcs-rows-2col .mcs-prof-btn { width: 1.5em; height: 1.7em; }
 .mcs-row-wrap { display: flex; align-items: center; }
 .mcs-prof-btn {
   flex: 0 0 auto;
@@ -373,20 +378,25 @@ button.mcs-box { width: 100%; }
 /* Persona */
 .mcs-area-persona { display: flex; flex-direction: column; gap: 6px; }
 
-/* Attacks */
-.mcs-attacks { width: 100%; border-collapse: separate; border-spacing: 0 3px; font-size: .85em; table-layout: fixed; }
-.mcs-attacks th { font-size: .7em; font-weight: normal; color: var(--mcs-muted); text-align: left; text-transform: uppercase; }
-.mcs-attacks th:nth-child(1) { width: 40%; }
-.mcs-attacks th:nth-child(2) { width: 20%; }
-.mcs-attacks td { background: #e6e6e6; padding: .15em .3em; overflow: hidden; text-overflow: ellipsis; }
-.mcs-attacks tr.unequipped td { opacity: .55; }
-.mcs-cell-btn {
-  width: 100%; min-height: 1.9em;
+/* Attacks: plain list, equipped weapons marked */
+.mcs-attacks { font-size: .85em; }
+.mcs-attack-head, .mcs-attack-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, .6fr) minmax(0, 1.4fr);
+  gap: .4em; align-items: center;
+}
+.mcs-attack-head { font-size: .7em; color: var(--mcs-muted); text-transform: uppercase; padding: 0 .1em .2em; border-bottom: 1.5px solid var(--mcs-ink); }
+.mcs-attack-row { border-bottom: 1px solid #e3e3e3; min-height: 2.2em; padding: 0 .1em; }
+.mcs-attack-row.unequipped { color: #8a8a8a; }
+.mcs-attack-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mcs-cell-btn, .mcs-cell-text {
+  width: 100%; min-height: 2em;
+  display: flex; align-items: center;
   border: none; background: none;
-  font: inherit; text-align: left; padding: 0;
+  font: inherit; color: inherit; text-align: left; padding: 0;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.mcs-cell-btn:not(:disabled) { text-decoration: underline dotted #888; text-underline-offset: 3px; }
+.mcs-cell-btn { text-decoration: underline dotted #888; text-underline-offset: 3px; }
 
 /* Item lists: one row per item, tap for details, quantity and uses */
 .mcs-items { list-style: none; margin: 0; padding: 0; font-size: .85em; }
@@ -686,8 +696,26 @@ button.mcs-box { width: 100%; }
 .mcs-mode-btn small { font-size: 12px; opacity: .8; }
 @media (max-width: 420px) { .mcs-mode-buttons { grid-template-columns: 1fr; } .mcs-mode-btn { min-height: 90px; } }
 
-.mcs-check, .mcs-radio { display: flex; align-items: center; gap: 8px; min-height: 36px; }
-.mcs-check input, .mcs-radio input { width: 20px; height: 20px; margin: 0; }
+/* Own controls instead of Foundry's styled radio buttons and checkboxes */
+.mcs-segmented { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1px solid #bbb; border-radius: 10px; overflow: hidden; }
+.mcs-seg { position: relative; display: flex; margin: 0; }
+.mcs-seg + .mcs-seg { border-left: 1px solid #bbb; }
+.mcs-seg input, .mcs-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+.mcs-seg span {
+  flex: 1; display: flex; align-items: center; justify-content: center; text-align: center;
+  min-height: 44px; padding: 6px 8px; background: #f6f6f6; color: #1b1b1b; font-size: 14px; line-height: 1.2;
+}
+.mcs-seg input:checked + span { background: #222; color: #fff; font-weight: bold; }
+.mcs-switch { position: relative; display: flex; align-items: center; gap: 10px; min-height: 40px; cursor: pointer; }
+.mcs-switch-track {
+  flex: 0 0 46px; height: 28px; border-radius: 14px; background: #ccc; position: relative; transition: background .15s;
+}
+.mcs-switch-track::after {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: left .15s;
+}
+.mcs-switch input:checked + .mcs-switch-track { background: #222; }
+.mcs-switch input:checked + .mcs-switch-track::after { left: 21px; }
 
 .mcs-char-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
 .mcs-char-card {
@@ -758,3 +786,4 @@ button.mcs-box { width: 100%; }
 /* Foundry windows (roll dialogs, dice entry) above the sheet, sized for touch */
 body.mcs-active .application:not(.mcs-fullscreen) { max-width: 96vw; }
 body.mcs-active .roll-resolver input { font-size: 18px; min-height: 40px; }
+.mcs-seg input::before, .mcs-seg input::after, .mcs-switch input::before, .mcs-switch input::after { display: none !important; content: none !important; }

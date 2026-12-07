@@ -177,7 +177,7 @@ export class PaperSheet {
       <li class="mcs-row-wrap">${this.#profDot(a.saveProf, "prof-save", a.key)}
         <button type="button" class="mcs-row" data-action="save" data-key="${a.key}">
         <span class="mcs-row-mod">${esc(signed(a.save))}</span>
-        <span class="mcs-row-name">${esc(a.label)}</span></button></li>`).join("");
+        <span class="mcs-row-name" title="${esc(a.label)}">${esc(a.abbr ? a.abbr.charAt(0).toUpperCase() + a.abbr.slice(1) : a.label)}</span></button></li>`).join("");
 
     const skills = ctx.skills.map(s => `
       <li class="mcs-row-wrap">${this.#profDot(s.prof, "prof-skill", s.key)}
@@ -191,15 +191,19 @@ export class PaperSheet {
     const hitDice = ctx.hitDice.map(h => `<button type="button" class="mcs-hd" data-action="hit-die"
       data-denomination="${esc(h.denomination)}" ${h.value ? "" : "disabled"}>${esc(h.value)}/${esc(h.max)} ${esc(h.denomination)}</button>`).join("");
 
-    const attacks = ctx.attacks.length ? `<table class="mcs-attacks">
-      <thead><tr><th>${esc(t("Attack.Name"))}</th><th>${esc(t("Attack.Bonus"))}</th><th>${esc(t("Attack.Damage"))}</th></tr></thead>
-      <tbody>${ctx.attacks.map(a => `<tr class="${a.equipped === false ? "unequipped" : ""}">
-        <td><button type="button" class="mcs-link" data-action="item" data-item-id="${a.id}">${esc(a.name)}</button></td>
-        <td>${a.canAttack || a.bonus ? `<button type="button" class="mcs-cell-btn" data-action="attack" data-item-id="${a.id}"
-          ${a.canAttack ? "" : "disabled"}>${esc(a.bonus || "—")}</button>` : "—"}</td>
-        <td>${a.canDamage ? `<button type="button" class="mcs-cell-btn" data-action="damage" data-item-id="${a.id}">
-          ${esc(a.damage || t("Attack.Damage"))}</button>` : esc(a.damage)}</td>
-      </tr>`).join("")}</tbody></table>` : `<p class="mcs-empty">—</p>`;
+    const attacks = ctx.attacks.length ? `<div class="mcs-attacks">
+      <div class="mcs-attack-head"><span>${esc(t("Attack.Name"))}</span><span>${esc(t("Attack.Bonus"))}</span><span>${esc(t("Attack.Damage"))}</span></div>
+      ${ctx.attacks.map(a => {
+        const equipped = a.hasEquip && a.equipped;
+        return `<div class="mcs-attack-row ${a.hasEquip && !a.equipped ? "unequipped" : ""}">
+        <button type="button" class="mcs-link mcs-attack-name" data-action="item" data-item-id="${a.id}">
+          ${equipped ? `<i class="fa-solid fa-shield-halved mcs-eq" title="${esc(t("Item.Equipped"))}"></i>` : ""}${esc(a.name)}</button>
+        ${a.canAttack ? `<button type="button" class="mcs-cell-btn" data-action="attack" data-item-id="${a.id}">${esc(a.bonus || "—")}</button>`
+          : `<span class="mcs-cell-text">${esc(a.bonus || "—")}</span>`}
+        ${a.canDamage ? `<button type="button" class="mcs-cell-btn" data-action="damage" data-item-id="${a.id}">${esc(a.damage || t("Attack.Damage"))}</button>`
+          : `<span class="mcs-cell-text">${esc(a.damage || "—")}</span>`}
+      </div>`;
+      }).join("")}</div>` : `<p class="mcs-empty">—</p>`;
 
     const coins = ctx.currencies.map(c => `<label class="mcs-coin"><span>${esc(c.label)}</span>
       ${this.#input(`system.currency.${c.key}`, c.value, { type: "number" })}</label>`).join("");
@@ -218,7 +222,7 @@ export class PaperSheet {
             <div class="mcs-inline-stat">
               <span class="mcs-inline-value">${esc(signed(ctx.prof))}</span>
               <span class="mcs-inline-label">${esc(t("Stat.Proficiency"))}</span></div>
-            ${this.#box(t("Stat.SavingThrows"), `<ul class="mcs-rows">${saves}</ul>`, { cls: "mcs-saves", scroll: "saves" })}
+            ${this.#box(t("Stat.SavingThrows"), `<ul class="mcs-rows mcs-rows-2col">${saves}</ul>`, { cls: "mcs-saves", scroll: "saves" })}
             ${this.#box(t("Stat.Skills"), `<ul class="mcs-rows">${skills}</ul>`, { cls: "mcs-skills", scroll: "skills" })}
           </div>
         </div>
@@ -559,8 +563,8 @@ export class PaperSheet {
     if ( (sys.quantity !== undefined) && !["spell", "feat"].includes(item.type) ) meta.push(stepper(t("Item.Quantity"), "qty", sys.quantity));
     if ( Number(sys.uses?.max) ) meta.push(stepper(t("Item.Uses"), "uses", `${sys.uses.value}/${sys.uses.max}`));
     if ( item.type === "spell" ) meta.push(`<div class="mcs-meta-row"><span>${esc(t("Spell.Level"))}</span><span>${esc(sys.level)}</span></div>`);
-    const equipToggle = ("equipped" in sys) ? `<label class="mcs-check"><input type="checkbox" data-equip ${sys.equipped ? "checked" : ""}>
-      ${esc(t("Item.Equipped"))}</label>` : "";
+    const equipToggle = ("equipped" in sys) ? `<label class="mcs-switch"><input type="checkbox" data-equip ${sys.equipped ? "checked" : ""}>
+      <span class="mcs-switch-track"></span><span>${esc(t("Item.Equipped"))}</span></label>` : "";
 
     openModal({
       title: item.name,

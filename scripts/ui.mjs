@@ -156,7 +156,8 @@ export function showModeChooser() {
           <small>${esc(t("Mode.FullHint"))}</small>
         </button>
       </div>
-      <label class="mcs-check"><input type="checkbox" name="remember" checked> ${esc(t("Mode.Remember"))}</label>`;
+      <label class="mcs-switch"><input type="checkbox" name="remember" checked>
+        <span class="mcs-switch-track"></span><span>${esc(t("Mode.Remember"))}</span></label>`;
     openModal({
       title: t("Mode.ChooserTitle"), content, dismissible: false, cssClass: "mcs-mode-chooser",
       onRender: el => el.querySelectorAll("[data-choice]").forEach(b => b.addEventListener("click", () => {
@@ -271,22 +272,26 @@ export function openOptions({ onChange, inSheetMode=false }={}) {
     <form class="mcs-options">
       ${characters.length > 1 ? `<label class="mcs-field"><span>${esc(t("Options.Character"))}</span>
         <select name="actorId">${characters.map(a => opt(a.id, actorId, a.name)).join("")}</select></label>` : ""}
-      <fieldset class="mcs-field">
-        <legend>${esc(t("Options.Template"))}</legend>
-        <label class="mcs-radio"><input type="radio" name="template" value="paper" ${template === "paper" ? "checked" : ""}>
-          ${esc(t("Options.TemplatePaper"))}</label>
-        <label class="mcs-radio"><input type="radio" name="template" value="dnd5e" ${template === "dnd5e" ? "checked" : ""}>
-          ${esc(t("Options.TemplateDefault"))}</label>
-      </fieldset>
-      <fieldset class="mcs-field">
-        <legend>${esc(t("Options.Dice"))}</legend>
-        <label class="mcs-radio"><input type="radio" name="diceMode" value="virtual" ${dice === "virtual" ? "checked" : ""}>
-          ${esc(t("Options.DiceVirtual"))}</label>
-        <label class="mcs-radio"><input type="radio" name="diceMode" value="manual" ${dice === "manual" ? "checked" : ""}>
-          ${esc(t("Options.DiceManual"))}</label>
-      </fieldset>
-      <label class="mcs-check"><input type="checkbox" name="skipRollDialogs" ${getSetting("skipRollDialogs") ? "checked" : ""}>
-        ${esc(t("Options.SkipDialogs"))}</label>
+      <div class="mcs-field">
+        <span>${esc(t("Options.Template"))}</span>
+        <div class="mcs-segmented">
+          <label class="mcs-seg"><input type="radio" name="template" value="paper" ${template === "paper" ? "checked" : ""}>
+            <span>${esc(t("Options.TemplatePaper"))}</span></label>
+          <label class="mcs-seg"><input type="radio" name="template" value="dnd5e" ${template === "dnd5e" ? "checked" : ""}>
+            <span>${esc(t("Options.TemplateDefault"))}</span></label>
+        </div>
+      </div>
+      <div class="mcs-field">
+        <span>${esc(t("Options.Dice"))}</span>
+        <div class="mcs-segmented">
+          <label class="mcs-seg"><input type="radio" name="diceMode" value="virtual" ${dice === "virtual" ? "checked" : ""}>
+            <span>${esc(t("Options.DiceVirtual"))}</span></label>
+          <label class="mcs-seg"><input type="radio" name="diceMode" value="manual" ${dice === "manual" ? "checked" : ""}>
+            <span>${esc(t("Options.DiceManual"))}</span></label>
+        </div>
+      </div>
+      <label class="mcs-switch"><input type="checkbox" name="skipRollDialogs" ${getSetting("skipRollDialogs") ? "checked" : ""}>
+        <span class="mcs-switch-track"></span><span>${esc(t("Options.SkipDialogs"))}</span></label>
       <label class="mcs-field"><span>${esc(t("Options.StartMode"))}</span>
         <select name="startMode">
           ${opt("ask", startMode, t("Settings.StartModeAsk"))}
