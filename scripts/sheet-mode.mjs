@@ -77,7 +77,9 @@ export class SheetMode {
     notifications.notify = function(message, type="info", options={}) {
       try {
         let text = String(message ?? "");
-        if ( options?.localize ) text = game.i18n.localize(text);
+        // Foundry's "window too small" warning always appears on phones: not useful here
+        if ( text.startsWith("ERROR.RESOLUTION") ) return original.call(this, message, type, options);
+        if ( options?.localize || game.i18n.has?.(text) ) text = game.i18n.localize(text);
         const kind = type === "error" ? "error" : (type === "warning" ? "warning" : "info");
         toast(esc(text), kind, type === "error" ? 6000 : 4000);
       } catch(err) { /* ignore */ }
