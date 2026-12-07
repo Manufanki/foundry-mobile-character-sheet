@@ -148,6 +148,26 @@
       "Backstory": "Character backstory",
       "AdditionalFeatures": "Additional features & traits",
       "Treasure": "Treasure"
+    },
+    "Add": {
+      "Title": "Add",
+      "Group": {
+        "gear": "Gear",
+        "weapon": "Weapon",
+        "feat": "Feature",
+        "spell": "Spell"
+      },
+      "Search": "Search by name …",
+      "TypeToSearch": "Type at least 2 letters to search the items of your world and compendiums.",
+      "NothingFound": "Nothing found. Create a new one below.",
+      "CreateNew": "Or create a new one:",
+      "Create": "Create",
+      "Added": "{name} added"
+    },
+    "Notes": {
+      "Title": "Notes",
+      "Placeholder": "Important things to remember …",
+      "Hint": "Saved automatically on the character."
     }
   }
 }

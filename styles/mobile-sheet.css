@@ -628,12 +628,14 @@ button.mcs-box { width: 100%; }
     grid-template-rows: 265fr 435fr;
     grid-template-areas:
       "appear allies"
-      "back back";
+      "notes back";
     gap: .7em .9em;
   }
   .mcs-area-appearance { grid-area: appear; }
   .mcs-area-allies { grid-area: allies; }
   .mcs-area-backstory { grid-area: back; }
+  .mcs-area-notes { grid-area: notes; }
+  .mcs-area-notes .mcs-textarea { height: 100%; }
   .mcs-appearance-img { max-height: 55%; }
   .mcs-area-allies .mcs-textarea { height: 100%; }
 }
@@ -787,3 +789,24 @@ button.mcs-box { width: 100%; }
 body.mcs-active .application:not(.mcs-fullscreen) { max-width: 96vw; }
 body.mcs-active .roll-resolver input { font-size: 18px; min-height: 40px; }
 .mcs-seg input::before, .mcs-seg input::after, .mcs-switch input::before, .mcs-switch input::after { display: none !important; content: none !important; }
+
+/* Add panel */
+.mcs-seg-4 { grid-template-columns: repeat(4, 1fr); margin-bottom: 10px; }
+.mcs-seg-4 .mcs-seg span { font-size: 13px; padding: 4px; }
+.mcs-add-search { width: 100%; min-height: 44px; font-size: 16px; padding: 0 10px; border: 1px solid #bbb; border-radius: 10px; background: #fff; color: #1b1b1b; }
+.mcs-add-results { list-style: none; margin: 8px 0; padding: 0; max-height: 40dvh; overflow: auto; }
+.mcs-add-result {
+  width: 100%; display: flex; align-items: center; gap: 10px;
+  min-height: 48px; padding: 4px 6px; border: none; border-bottom: 1px solid #eee; background: none;
+  text-align: left; color: #1b1b1b; font-size: 15px;
+}
+.mcs-add-result img { width: 36px; height: 36px; border: none; border-radius: 6px; object-fit: cover; flex: 0 0 auto; }
+.mcs-add-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mcs-add-result small { color: #888; font-size: 11px; max-width: 30%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mcs-add-new { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; border-top: 1px solid #ddd; padding-top: 10px; }
+.mcs-add-new-label { width: 100%; font-size: 13px; color: #555; }
+.mcs-add-type { flex: 1; min-height: 44px; font-size: 16px; border: 1px solid #bbb; border-radius: 10px; background: #fff; color: #1b1b1b; padding: 0 8px; }
+
+/* Notes */
+.mcs-notes-text { width: 100%; min-height: 45dvh; font-size: 16px; line-height: 1.4; padding: 10px; border: 1px solid #bbb; border-radius: 10px; background: #fffdf5; color: #1b1b1b; resize: vertical; }
+.mcs-hint { font-size: 12px; color: #888; margin: 6px 0 0 !important; }

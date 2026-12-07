@@ -148,6 +148,26 @@
       "Backstory": "Hintergrundgeschichte",
       "AdditionalFeatures": "Weitere Merkmale & Fähigkeiten",
       "Treasure": "Schätze"
+    },
+    "Add": {
+      "Title": "Hinzufügen",
+      "Group": {
+        "gear": "Ausrüstung",
+        "weapon": "Waffe",
+        "feat": "Merkmal",
+        "spell": "Zauber"
+      },
+      "Search": "Nach Namen suchen …",
+      "TypeToSearch": "Gib mindestens 2 Buchstaben ein, um die Gegenstände deiner Welt und Kompendien zu durchsuchen.",
+      "NothingFound": "Nichts gefunden. Leg unten einen neuen Eintrag an.",
+      "CreateNew": "Oder neu anlegen:",
+      "Create": "Anlegen",
+      "Added": "{name} hinzugefügt"
+    },
+    "Notes": {
+      "Title": "Notizen",
+      "Placeholder": "Wichtiges, das du dir merken willst …",
+      "Hint": "Wird automatisch am Charakter gespeichert."
     }
   }
 }

@@ -1,6 +1,6 @@
 import { MODULE_ID, getSetting, t, esc, signed } from "./constants.mjs";
 import { buildContext, attackInfo } from "./data.mjs";
-import { openModal, closeModal, chooseAction, showRollLog } from "./ui.mjs";
+import { openModal, closeModal, chooseAction, showRollLog, toast } from "./ui.mjs";
 
 const PROF_ICONS = { 0: "", 0.5: "half", 1: "full", 2: "expert" };
 
@@ -105,7 +105,8 @@ export class PaperSheet {
           <i class="fa-solid fa-heart"></i> ${esc(ctx.hp.value)}${ctx.hp.temp ? `<small>+${esc(ctx.hp.temp)}</small>` : ""}<span>/${esc(ctx.hp.max)}</span>
         </button>
         <span class="mcs-pill mcs-pill-ac"><i class="fa-solid fa-shield-halved"></i> ${esc(ctx.ac)}</span>
-        <button type="button" class="mcs-icon-btn" data-action="log" title="${esc(t("RollLog"))}"><i class="fa-solid fa-list"></i></button>
+        <button type="button" class="mcs-icon-btn" data-action="add" title="${esc(t("Add.Title"))}"><i class="fa-solid fa-plus"></i></button>
+        <button type="button" class="mcs-icon-btn" data-action="notes" title="${esc(t("Notes.Title"))}"><i class="fa-solid fa-note-sticky"></i></button>
         <button type="button" class="mcs-icon-btn" data-action="rest" title="${esc(t("Rest"))}"><i class="fa-solid fa-campground"></i></button>
       </div>
     </nav>`;
@@ -381,6 +382,7 @@ export class PaperSheet {
         ${this.#box(t("Bio.Appearance"), `<img class="mcs-appearance-img" src="${esc(ctx.img)}" alt="">
           ${this.#textarea("system.details.appearance", b.appearance)}`, { cls: "mcs-area-appearance", scroll: "appearance" })}
         ${this.#box(t("Bio.Allies"), this.#textarea(`flags.${MODULE_ID}.allies`, b.allies, "mcs-fill"), { cls: "mcs-area-allies" })}
+        ${this.#box(t("Notes.Title"), this.#textarea(`flags.${MODULE_ID}.notes`, b.notes, "mcs-fill"), { cls: "mcs-area-notes", scroll: "notes" })}
         ${this.#box(t("Bio.Backstory"), `<div class="mcs-richtext" contenteditable="true" data-html-field="system.details.biography.value">${b.biography}</div>`,
           { cls: "mcs-area-backstory", scroll: "backstory" })}
       </div>
@@ -487,6 +489,8 @@ export class PaperSheet {
       case "hp": return this.#openHP();
       case "rest": return this.#openRest();
       case "log": return showRollLog();
+      case "add": return this.#openAdd();
+      case "notes": return this.#openNotes();
     }
   }
 
@@ -653,6 +657,147 @@ export class PaperSheet {
           await this.#run(() => this.actor.update(update));
         }));
         setTimeout(() => form.elements.amount.focus(), 50);
+      }
+    });
+  }
+
+  #openNotes() {
+    const value = this.actor.getFlag(MODULE_ID, "notes") ?? "";
+    let timer = null;
+    const save = text => this.#run(() => this.actor.setFlag(MODULE_ID, "notes", text));
+    openModal({
+      title: t("Notes.Title"),
+      cssClass: "mcs-notes-modal",
+      content: `<textarea class="mcs-notes-text" placeholder="${esc(t("Notes.Placeholder"))}">${esc(value)}</textarea>
+        <p class="mcs-hint">${esc(t("Notes.Hint"))}</p>`,
+      onRender: el => {
+        const area = el.querySelector("textarea");
+        area.addEventListener("input", () => {
+          clearTimeout(timer);
+          timer = setTimeout(() => save(area.value), 800);
+        });
+        area.addEventListener("blur", () => { clearTimeout(timer); save(area.value); });
+      },
+      onClose: () => {
+        // Save what was typed last, in case the panel closed before the timer ran
+        const area = document.querySelector(".mcs-notes-text");
+        clearTimeout(timer);
+        if ( area && (area.value !== (this.actor.getFlag(MODULE_ID, "notes") ?? "")) ) save(area.value);
+      }
+    });
+  }
+
+  /** Item types the player can add, grouped as shown in the add panel. */
+  static ADD_GROUPS = {
+    gear: ["equipment", "consumable", "tool", "loot", "container"],
+    weapon: ["weapon"],
+    feat: ["feat"],
+    spell: ["spell"]
+  };
+
+  async #openAdd() {
+    let group = "gear";
+    let searchTimer = null;
+    let indexCache = null;
+
+    const loadIndex = async () => {
+      if ( indexCache ) return indexCache;
+      const entries = [];
+      for ( const item of game.items ) {
+        if ( item.testUserPermission(game.user, "OBSERVER") ) entries.push({ uuid: item.uuid, name: item.name, type: item.type, img: item.img, source: game.i18n.localize("DOCUMENT.Items") });
+      }
+      for ( const pack of game.packs ) {
+        if ( (pack.documentName !== "Item") || !pack.visible ) continue;
+        try {
+          const index = await pack.getIndex({ fields: ["type", "img", "system.level"] });
+          for ( const e of index ) entries.push({ uuid: e.uuid ?? `Compendium.${pack.collection}.Item.${e._id}`, name: e.name, type: e.type, img: e.img, source: pack.title });
+        } catch(err) { /* ignore packs that fail to load */ }
+      }
+      indexCache = entries;
+      return entries;
+    };
+
+    const typeOptions = g => PaperSheet.ADD_GROUPS[g].map(type => {
+      const label = game.i18n.localize(CONFIG.Item?.typeLabels?.[type] ?? type);
+      return `<option value="${type}">${esc(label)}</option>`;
+    }).join("");
+
+    const content = `
+      <div class="mcs-segmented mcs-seg-4">
+        ${["gear", "weapon", "feat", "spell"].map(g => `<label class="mcs-seg"><input type="radio" name="group" value="${g}" ${g === group ? "checked" : ""}>
+          <span>${esc(t(`Add.Group.${g}`))}</span></label>`).join("")}
+      </div>
+      <input type="search" class="mcs-add-search" placeholder="${esc(t("Add.Search"))}" autocomplete="off">
+      <ul class="mcs-add-results"></ul>
+      <div class="mcs-add-new">
+        <span class="mcs-add-new-label">${esc(t("Add.CreateNew"))}</span>
+        <select class="mcs-add-type">${typeOptions(group)}</select>
+        <button type="button" class="mcs-btn mcs-btn-primary" data-create><i class="fa-solid fa-plus"></i> ${esc(t("Add.Create"))}</button>
+      </div>`;
+
+    openModal({
+      title: t("Add.Title"),
+      cssClass: "mcs-add-modal",
+      content,
+      onRender: el => {
+        const search = el.querySelector(".mcs-add-search");
+        const results = el.querySelector(".mcs-add-results");
+        const typeSelect = el.querySelector(".mcs-add-type");
+
+        const refresh = async () => {
+          const q = search.value.trim().toLowerCase();
+          if ( q.length < 2 ) {
+            results.innerHTML = `<li class="mcs-empty">${esc(t("Add.TypeToSearch"))}</li>`;
+            return;
+          }
+          results.innerHTML = `<li class="mcs-empty">…</li>`;
+          const types = PaperSheet.ADD_GROUPS[group];
+          const entries = (await loadIndex()).filter(e => types.includes(e.type) && e.name.toLowerCase().includes(q))
+            .sort((a, b) => (a.name.toLowerCase().startsWith(q) ? 0 : 1) - (b.name.toLowerCase().startsWith(q) ? 0 : 1) || a.name.localeCompare(b.name))
+            .slice(0, 40);
+          results.innerHTML = entries.length ? entries.map(e => `<li><button type="button" class="mcs-add-result" data-uuid="${esc(e.uuid)}">
+              <img src="${esc(e.img)}" alt=""><span class="mcs-add-name">${esc(e.name)}</span><small>${esc(e.source)}</small>
+              <i class="fa-solid fa-plus"></i></button></li>`).join("")
+            : `<li class="mcs-empty">${esc(t("Add.NothingFound"))}</li>`;
+        };
+
+        el.querySelectorAll("input[name=group]").forEach(r => r.addEventListener("change", () => {
+          group = r.value;
+          typeSelect.innerHTML = typeOptions(group);
+          refresh();
+        }));
+        search.addEventListener("input", () => {
+          clearTimeout(searchTimer);
+          searchTimer = setTimeout(refresh, 250);
+        });
+        results.addEventListener("click", async ev => {
+          const btn = ev.target.closest("[data-uuid]");
+          if ( !btn ) return;
+          btn.disabled = true;
+          await this.#run(async () => {
+            const source = await fromUuid(btn.dataset.uuid);
+            if ( !source ) return;
+            const data = source.toObject();
+            delete data._id;
+            foundry.utils.setProperty(data, "_stats.compendiumSource", source.uuid);
+            const [created] = await this.actor.createEmbeddedDocuments("Item", [data]);
+            if ( created ) toast(esc(t("Add.Added", { name: created.name })), "info", 2500);
+          });
+          btn.disabled = false;
+        });
+        el.querySelector("[data-create]").addEventListener("click", async () => {
+          const type = typeSelect.value;
+          const name = search.value.trim() || game.i18n.localize(CONFIG.Item?.typeLabels?.[type] ?? type);
+          await this.#run(async () => {
+            const [created] = await this.actor.createEmbeddedDocuments("Item", [{ name, type }]);
+            if ( created ) {
+              closeModal();
+              this.#openItem(created);
+            }
+          });
+        });
+        refresh();
+        setTimeout(() => search.focus(), 50);
       }
     });
   }

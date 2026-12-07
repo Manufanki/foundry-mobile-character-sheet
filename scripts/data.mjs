@@ -281,7 +281,8 @@ export function buildContext(actor) {
       hair: details.hair ?? "",
       appearance: details.appearance ?? "",
       biography: details.biography?.value ?? "",
-      allies: actor.getFlag(MODULE_ID, "allies") ?? ""
+      allies: actor.getFlag(MODULE_ID, "allies") ?? "",
+      notes: actor.getFlag(MODULE_ID, "notes") ?? ""
     },
     spellcasting: {
       classes: spellClasses.join(" / "),

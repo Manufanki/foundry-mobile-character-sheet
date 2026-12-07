@@ -2,7 +2,7 @@
   "id": "mobile-character-sheet",
   "title": "Mobile Character Sheet",
   "description": "Character-sheet-only mode for players at the table: open Foundry on a phone or tablet and get just your dnd5e character sheet, without map, music or video. Includes a paper-style sheet that matches the official 5e character sheet on large tablets and reflows on phones.",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "authors": [{ "name": "Manufanki", "url": "https://github.com/Manufanki" }],
   "compatibility": { "minimum": "13", "verified": "13" },
   "relationships": {
@@ -16,6 +16,6 @@
   ],
   "url": "https://github.com/Manufanki/foundry-mobile-character-sheet",
   "manifest": "https://github.com/Manufanki/foundry-mobile-character-sheet/releases/latest/download/module.json",
-  "download": "https://github.com/Manufanki/foundry-mobile-character-sheet/releases/download/v0.1.4/module.zip",
+  "download": "https://github.com/Manufanki/foundry-mobile-character-sheet/releases/download/v0.1.5/module.zip",
   "bugs": "https://github.com/Manufanki/foundry-mobile-character-sheet/issues"
 }
