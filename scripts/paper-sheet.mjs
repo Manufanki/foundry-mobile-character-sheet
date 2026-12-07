@@ -144,6 +144,8 @@ export class PaperSheet {
         <div class="mcs-name-wrap">
           <div class="mcs-char-name-big">${esc(ctx.name)}</div>
           <span class="mcs-head-label">${esc(t("Head.CharacterName"))}</span>
+          ${ctx.conditions.length ? `<div class="mcs-conditions">${ctx.conditions.map(c => `<span class="mcs-condition">
+            ${c.img ? `<img src="${esc(c.img)}" alt="">` : ""}${esc(c.name)}</span>`).join("")}</div>` : ""}
         </div>
       </div>
       <div class="mcs-head-info">
@@ -282,18 +284,14 @@ export class PaperSheet {
 
   #itemList(items, { quantity=false, uses=false }={}) {
     if ( !items.length ) return `<p class="mcs-empty">—</p>`;
-    return `<ul class="mcs-items">${items.map(i => `<li class="mcs-item ${i.equipped === false && i.hasEquip ? "unequipped" : ""}">
-      ${quantity ? `<span class="mcs-stepper">
-        <button type="button" data-action="qty" data-delta="-1" data-item-id="${i.id}" aria-label="-">−</button>
-        <span class="mcs-qty">${esc(i.quantity ?? 1)}</span>
-        <button type="button" data-action="qty" data-delta="1" data-item-id="${i.id}" aria-label="+">+</button></span>` : ""}
-      <button type="button" class="mcs-link mcs-item-name" data-action="item" data-item-id="${i.id}">
-        ${i.hasEquip && i.equipped ? "<i class=\"fa-solid fa-shield-halved mcs-eq\"></i> " : ""}${esc(i.name)}</button>
-      ${uses && i.uses ? `<span class="mcs-stepper mcs-uses">
-        <button type="button" data-action="uses" data-delta="-1" data-item-id="${i.id}" aria-label="-">−</button>
-        <span>${esc(i.uses.value)}/${esc(i.uses.max)}</span>
-        <button type="button" data-action="uses" data-delta="1" data-item-id="${i.id}" aria-label="+">+</button></span>` : ""}
-    </li>`).join("")}</ul>`;
+    return `<ul class="mcs-items">${items.map(i => {
+      const qty = quantity && (i.quantity !== undefined) && (i.quantity !== 1) ? `<span class="mcs-item-qty">×${esc(i.quantity)}</span>` : "";
+      const usesTag = uses && i.uses ? `<span class="mcs-item-uses">${esc(i.uses.value)}/${esc(i.uses.max)}</span>` : "";
+      const eq = i.hasEquip && i.equipped ? `<i class="fa-solid fa-shield-halved mcs-eq"></i>` : "";
+      return `<li><button type="button" class="mcs-item ${i.equipped === false && i.hasEquip ? "unequipped" : ""}"
+        data-action="item" data-item-id="${i.id}">
+        <span class="mcs-item-name">${eq}${esc(i.name)}</span>${qty}${usesTag}</button></li>`;
+    }).join("")}</ul>`;
   }
 
   /* -------------------------------------------- */
@@ -377,9 +375,6 @@ export class PaperSheet {
         ${this.#box(t("Bio.Allies"), this.#textarea(`flags.${MODULE_ID}.allies`, b.allies, "mcs-fill"), { cls: "mcs-area-allies" })}
         ${this.#box(t("Bio.Backstory"), `<div class="mcs-richtext" contenteditable="true" data-html-field="system.details.biography.value">${b.biography}</div>`,
           { cls: "mcs-area-backstory", scroll: "backstory" })}
-        ${this.#box(t("Bio.AdditionalFeatures"), this.#itemList(ctx.additionalFeatures, { uses: true }), { cls: "mcs-area-addfeat", scroll: "addfeat" })}
-        ${this.#box(t("Bio.Treasure"), `${this.#itemList(ctx.treasure, { quantity: true })}
-          ${this.#textarea(`flags.${MODULE_ID}.treasure`, b.treasureNotes)}`, { cls: "mcs-area-treasure", scroll: "treasure" })}
       </div>
     </section>`;
   }
@@ -539,9 +534,14 @@ export class PaperSheet {
     }
     const sys = item.system;
     const meta = [];
-    if ( sys.quantity !== undefined && item.type !== "spell" && item.type !== "feat" ) meta.push(`${esc(t("Item.Quantity"))}: ${esc(sys.quantity)}`);
-    if ( sys.uses?.max ) meta.push(`${esc(t("Item.Uses"))}: ${esc(sys.uses.value)}/${esc(sys.uses.max)}`);
-    if ( item.type === "spell" ) meta.push(`${esc(t("Spell.Level"))}: ${esc(sys.level)}`);
+    const stepper = (label, action, value) => `<div class="mcs-meta-row"><span>${esc(label)}</span>
+      <span class="mcs-stepper">
+        <button type="button" data-step="${action}" data-delta="-1" aria-label="-">−</button>
+        <span class="mcs-step-value" data-value="${action}">${esc(value)}</span>
+        <button type="button" data-step="${action}" data-delta="1" aria-label="+">+</button></span></div>`;
+    if ( (sys.quantity !== undefined) && !["spell", "feat"].includes(item.type) ) meta.push(stepper(t("Item.Quantity"), "qty", sys.quantity));
+    if ( Number(sys.uses?.max) ) meta.push(stepper(t("Item.Uses"), "uses", `${sys.uses.value}/${sys.uses.max}`));
+    if ( item.type === "spell" ) meta.push(`<div class="mcs-meta-row"><span>${esc(t("Spell.Level"))}</span><span>${esc(sys.level)}</span></div>`);
     const equipToggle = ("equipped" in sys) ? `<label class="mcs-check"><input type="checkbox" data-equip ${sys.equipped ? "checked" : ""}>
       ${esc(t("Item.Equipped"))}</label>` : "";
 
@@ -549,10 +549,21 @@ export class PaperSheet {
       title: item.name,
       cssClass: "mcs-item-modal",
       content: `<div class="mcs-item-head"><img src="${esc(item.img)}" alt="">
-          <div>${meta.map(m => `<div>${m}</div>`).join("")}${equipToggle}</div></div>
+          <div class="mcs-item-meta">${meta.join("")}${equipToggle}</div></div>
         ${buttons.length ? `<div class="mcs-item-actions">${buttons.join("")}</div>` : ""}
         <div class="mcs-item-description">${description || "<p class=\"mcs-empty\">—</p>"}</div>`,
       onRender: el => {
+        el.querySelectorAll("[data-step]").forEach(b => b.addEventListener("click", async () => {
+          const delta = Number(b.dataset.delta);
+          if ( b.dataset.step === "qty" ) {
+            const q = Math.max(0, (item.system.quantity ?? 0) + delta);
+            await this.#run(() => item.update({ "system.quantity": q }));
+            el.querySelector("[data-value=qty]").textContent = item.system.quantity;
+          } else {
+            await this.#changeUses(item, delta);
+            el.querySelector("[data-value=uses]").textContent = `${item.system.uses.value}/${item.system.uses.max}`;
+          }
+        }));
         el.querySelector("[data-equip]")?.addEventListener("change", ev => {
           this.#run(() => item.update({ "system.equipped": ev.target.checked }));
         });

@@ -16,23 +16,11 @@ body.mcs-active {
   background: var(--mcs-bg);
 }
 
-/* Hide everything of the normal Foundry interface */
-body.mcs-active #board,
-body.mcs-active #ui-left,
-body.mcs-active #ui-right,
-body.mcs-active #ui-top,
-body.mcs-active #ui-bottom,
-body.mcs-active #hotbar,
-body.mcs-active #players,
-body.mcs-active #navigation,
-body.mcs-active #scene-navigation,
-body.mcs-active #scene-controls,
-body.mcs-active #controls,
-body.mcs-active #camera-views,
-body.mcs-active #hud,
-body.mcs-active #pause,
-body.mcs-active #fps,
-body.mcs-active #sidebar {
+/* Hide everything of the normal Foundry interface (and floating panels of other modules).
+   Foundry windows (.application / .app: roll dialogs, dice entry, the dnd5e sheet) stay visible. */
+body.mcs-active > *:not(#mcs-root):not(#mcs-fab):not(#mcs-toasts):not(.mcs-modal-backdrop):not(#interface)
+  :not(.application):not(.app):not(#tooltip):not(.locked-tooltip):not(#context-menu):not(script):not(style):not(link):not(template),
+body.mcs-active #interface > *:not(.application):not(.app) {
   display: none !important;
 }
 
@@ -62,12 +50,24 @@ body.mcs-active #interface .app { pointer-events: auto; }
 
 #mcs-root *, .mcs-modal-backdrop *, #mcs-toasts * { box-sizing: border-box; }
 
-#mcs-root button, .mcs-modal-backdrop button {
+:where(#mcs-root, .mcs-modal-backdrop) button {
   font-family: inherit;
   color: inherit;
   line-height: inherit;
   cursor: pointer;
+  /* Foundry gives every button a fixed height and centred content: undo that */
+  height: auto;
+  min-height: 0;
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+  justify-content: flex-start;
+  text-transform: none;
+  letter-spacing: normal;
+  box-shadow: none;
+  white-space: normal;
 }
+:where(#mcs-root) :is(input, textarea, select) { height: auto; min-height: 0; box-shadow: none; }
 
 .mcs-topbar {
   flex: 0 0 var(--mcs-topbar);
@@ -257,7 +257,7 @@ button.mcs-box { width: 100%; }
 .mcs-head-label { font-size: .58em; text-transform: uppercase; font-weight: bold; color: #444; letter-spacing: .03em; }
 
 /* Abilities */
-.mcs-abilities { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.mcs-abilities { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.6em, 1fr)); gap: 6px; }
 .mcs-ability {
   display: flex; flex-direction: column; align-items: center; justify-content: space-between;
   border: 2px solid var(--mcs-ink);
@@ -268,7 +268,7 @@ button.mcs-box { width: 100%; }
   font-size: inherit;
 }
 .mcs-ability-label { font-size: .58em; font-weight: bold; text-transform: uppercase; letter-spacing: .02em; }
-.mcs-ability-mod { font-size: 1.7em; font-weight: bold; line-height: 1.1; }
+.mcs-ability-mod { font-size: 1.7em; font-weight: bold; line-height: 1.15; margin: .1em 0; }
 .mcs-ability-score {
   min-width: 2.4em; padding: .05em .4em;
   border: 1.5px solid var(--mcs-ink); border-radius: 1em;
@@ -307,6 +307,7 @@ button.mcs-box { width: 100%; }
   text-align: left;
   min-height: 1.9em;
 }
+.mcs-row-name { flex: 1; text-align: left; }
 .mcs-row-mod { min-width: 2em; border-bottom: 1px solid #888; text-align: center; font-weight: bold; }
 .mcs-row-name small { color: var(--mcs-muted); }
 .mcs-prof {
@@ -380,28 +381,52 @@ button.mcs-box { width: 100%; }
 }
 .mcs-cell-btn:not(:disabled) { text-decoration: underline dotted #888; text-underline-offset: 3px; }
 
-/* Item lists */
+/* Item lists: one row per item, tap for details, quantity and uses */
 .mcs-items { list-style: none; margin: 0; padding: 0; font-size: .85em; }
-.mcs-item { display: flex; align-items: center; gap: .4em; padding: .12em 0; border-bottom: 1px solid #e3e3e3; min-height: 2em; }
+.mcs-item {
+  width: 100%;
+  display: flex; align-items: center; gap: .5em;
+  border: none; border-bottom: 1px solid #e3e3e3; border-radius: 0;
+  background: none;
+  padding: .3em .1em;
+  min-height: 2.2em;
+  text-align: left; font: inherit;
+}
 .mcs-item.unequipped { color: #555; }
 .mcs-item-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mcs-eq { font-size: .75em; color: var(--mcs-muted); }
-.mcs-stepper { display: inline-flex; align-items: center; gap: 2px; flex: 0 0 auto; }
-.mcs-stepper button {
-  width: 1.7em; height: 1.7em; padding: 0;
-  border: 1px solid #999; border-radius: 4px; background: #f3f3f3;
-  font-size: 1em; line-height: 1;
+.mcs-item-qty { flex: 0 0 auto; color: var(--mcs-muted); font-size: .9em; }
+.mcs-item-uses {
+  flex: 0 0 auto; font-size: .8em; font-weight: bold;
+  border: 1.5px solid var(--mcs-ink); border-radius: 1em; padding: 0 .5em;
 }
-.mcs-qty { min-width: 1.6em; text-align: center; font-weight: bold; }
-.mcs-uses span { min-width: 2.6em; text-align: center; }
+.mcs-eq { font-size: .75em; color: var(--mcs-muted); margin-right: .35em; }
+.mcs-stepper { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+.mcs-stepper button {
+  width: 40px; height: 40px; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid #999; border-radius: 8px; background: #f3f3f3;
+  font-size: 20px; line-height: 1;
+}
+.mcs-step-value { min-width: 3em; text-align: center; font-weight: bold; font-size: 17px; }
+.mcs-item-meta { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.mcs-meta-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+/* Conditions */
+.mcs-conditions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+.mcs-condition {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: .7em; padding: 1px 7px 1px 2px;
+  border-radius: 1em; background: #eee; border: 1px solid #bbb;
+}
+.mcs-condition img { width: 1.5em; height: 1.5em; border: none; border-radius: 50%; object-fit: cover; }
 
 /* Proficiencies */
 .mcs-area-profs { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
 .mcs-profs p { margin: 0 0 .35em; font-size: .82em; }
 
 /* Equipment */
-.mcs-area-equip .mcs-equip-inner { display: flex; gap: .5em; flex: 1; min-height: 0; }
-.mcs-coins { display: flex; flex-direction: column; gap: 4px; flex: 0 0 4.6em; }
+.mcs-area-equip .mcs-equip-inner { display: flex; flex-direction: column; gap: .5em; flex: 1; min-height: 0; }
+.mcs-coins { display: grid; grid-template-columns: repeat(auto-fit, minmax(4.2em, 1fr)); gap: 4px; }
 .mcs-coin {
   display: flex; align-items: center; gap: 2px;
   border: 1.5px solid var(--mcs-ink); border-radius: .5em;
@@ -497,10 +522,8 @@ button.mcs-box { width: 100%; }
   .mcs-head-info { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .mcs-input, .mcs-textarea, .mcs-modal input, .mcs-modal select { font-size: 16px; }
   .mcs-skills .mcs-row, .mcs-saves .mcs-row { font-size: .95em; }
-  .mcs-abilities { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
 @media (max-width: 420px) {
-  .mcs-abilities { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .mcs-pill-ac { display: none; }
 }
 
@@ -542,8 +565,10 @@ button.mcs-box { width: 100%; }
     gap: .6em .9em;
   }
   .mcs-area-left { display: grid; grid-template-columns: 34% minmax(0, 1fr); gap: .5em; min-height: 0; }
-  .mcs-abilities { display: flex; flex-direction: column; gap: .45em; min-height: 0; }
-  .mcs-ability { flex: 1; }
+  .mcs-abilities { display: flex; flex-direction: column; gap: .45em; min-height: 0; overflow: auto; }
+  .mcs-ability { flex: 1 0 auto; }
+  .mcs-area-equip .mcs-equip-inner { flex-direction: row; }
+  .mcs-coins { display: flex; flex-direction: column; gap: 4px; flex: 0 0 4.6em; }
   .mcs-left-col { min-height: 0; }
   .mcs-saves { flex: 0 0 auto; }
   .mcs-skills { flex: 1; min-height: 0; }
@@ -583,18 +608,15 @@ button.mcs-box { width: 100%; }
     flex: 1; min-height: 0;
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-    grid-template-rows: 265fr 250fr 185fr;
+    grid-template-rows: 265fr 435fr;
     grid-template-areas:
       "appear allies"
-      "back addfeat"
-      "back treasure";
+      "back back";
     gap: .7em .9em;
   }
   .mcs-area-appearance { grid-area: appear; }
   .mcs-area-allies { grid-area: allies; }
   .mcs-area-backstory { grid-area: back; }
-  .mcs-area-addfeat { grid-area: addfeat; }
-  .mcs-area-treasure { grid-area: treasure; }
   .mcs-appearance-img { max-height: 55%; }
   .mcs-area-allies .mcs-textarea { height: 100%; }
 }

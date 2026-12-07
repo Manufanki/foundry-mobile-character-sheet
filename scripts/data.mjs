@@ -168,14 +168,18 @@ export function buildContext(actor) {
       canAttack: !!info.attack, canDamage: !!info.damager };
   });
 
-  const equipmentTypes = ["equipment", "consumable", "tool", "container", "backpack"];
+  // All gear in one list (weapons are listed under attacks), all features in one list
+  const equipmentTypes = ["equipment", "consumable", "tool", "container", "backpack", "loot"];
   const equipment = items.filter(i => equipmentTypes.includes(i.type)).map(itemEntry);
-  const treasure = items.filter(i => i.type === "loot").map(itemEntry);
+  const features = items.filter(i => i.type === "feat").map(itemEntry);
 
-  const otherFeatTypes = ["race", "background"];
-  const feats = items.filter(i => i.type === "feat");
-  const features = feats.filter(i => !otherFeatTypes.includes(i.system.type?.value)).map(itemEntry);
-  const additionalFeatures = feats.filter(i => otherFeatTypes.includes(i.system.type?.value)).map(itemEntry);
+  // Active conditions and other temporary effects
+  let conditions = [];
+  try {
+    conditions = (actor.temporaryEffects ?? []).filter(e => !e.disabled)
+      .map(e => ({ name: e.name, img: e.img ?? e.icon }))
+      .filter((c, i, arr) => c.name && (arr.findIndex(x => x.name === c.name) === i));
+  } catch(err) { /* ignore */ }
 
   // Proficiencies & languages
   const proficiencies = [];
@@ -259,10 +263,9 @@ export function buildContext(actor) {
     proficiencies,
     attacks,
     equipment,
-    treasure,
     currencies,
     features,
-    additionalFeatures,
+    conditions,
     personality: {
       trait: details.trait ?? "",
       ideal: details.ideal ?? "",
@@ -278,8 +281,7 @@ export function buildContext(actor) {
       hair: details.hair ?? "",
       appearance: details.appearance ?? "",
       biography: details.biography?.value ?? "",
-      allies: actor.getFlag(MODULE_ID, "allies") ?? "",
-      treasureNotes: actor.getFlag(MODULE_ID, "treasure") ?? ""
+      allies: actor.getFlag(MODULE_ID, "allies") ?? ""
     },
     spellcasting: {
       classes: spellClasses.join(" / "),

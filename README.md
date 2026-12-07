@@ -43,9 +43,9 @@ In full Foundry the Settings sidebar has a **Character sheet only** button, and 
 - **Phones**: the boxes are stacked in a useful order (hit points first, then abilities and skills, attacks, features, equipment …). Empty spell levels are hidden.
 - Three pages: **Character**, **Spells**, **Background**.
 - Tap to roll: abilities (check or save), saving throws, skills, initiative, death saves, hit dice, weapon attack and damage.
-- Edit directly: hit points (damage / heal / temp HP), inspiration, XP, coins, quantities, uses, spell slots, prepared spells, personality, appearance, backstory and more. Tap an item for its description and its actions.
+- Edit directly: hit points (damage / heal / temp HP), inspiration, XP, coins, quantities, uses, spell slots, prepared spells, personality, appearance, backstory and more. Tap an item for its description, quantity, uses and actions. All features are in one box, all gear in another.
 
-*Allies & organizations* and *treasure notes* aren't dnd5e fields; the module stores them on the actor (`flags.mobile-character-sheet`).
+*Allies & organizations* isn't a dnd5e field; the module stores it on the actor (`flags.mobile-character-sheet`).
 
 ## Manual dice
 
