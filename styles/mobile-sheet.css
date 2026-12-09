@@ -842,3 +842,9 @@ body.mcs-active .roll-resolver input { font-size: 18px; min-height: 40px; }
 /* While offline nothing can be saved: keep reading and page tabs, block edits and rolls */
 body.mcs-offline #mcs-root :is(input, textarea, select, [contenteditable], button:not([data-action="page"])) { pointer-events: none; }
 body.mcs-offline #mcs-root .mcs-page { filter: grayscale(.6); }
+
+/* Shadow / Permanent (score used as is) */
+.mcs-ability-flat { justify-content: center; }
+.mcs-flat-stepper { display: flex; align-items: center; justify-content: center; gap: 18px; padding: 10px 0 4px; }
+.mcs-flat-stepper .mcs-btn { width: 56px; min-height: 56px; font-size: 28px; font-weight: bold; border-radius: 50%; }
+.mcs-flat-value { min-width: 2.5ch; text-align: center; font-size: 40px; font-weight: bold; }

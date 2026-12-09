@@ -1,5 +1,5 @@
 import { MODULE_ID, getSetting, t, esc, signed } from "./constants.mjs";
-import { buildContext, attackInfo } from "./data.mjs";
+import { buildContext, attackInfo, isFlatAbility } from "./data.mjs";
 import { openModal, closeModal, chooseAction, showRollLog, toast } from "./ui.mjs";
 
 const PROF_ICONS = { 0: "", 0.5: "half", 1: "full", 2: "expert" };
@@ -167,14 +167,18 @@ export class PaperSheet {
   }
 
   #pageMain(ctx) {
-    const abilities = ctx.abilities.map(a => `
+    const abilities = ctx.abilities.map(a => a.flat ? `
+      <button type="button" class="mcs-ability mcs-ability-flat" data-action="ability" data-key="${a.key}">
+        <span class="mcs-ability-label">${esc(a.label)}</span>
+        <span class="mcs-ability-mod">${esc(a.value)}</span>
+      </button>` : `
       <button type="button" class="mcs-ability" data-action="ability" data-key="${a.key}">
         <span class="mcs-ability-label">${esc(a.label)}</span>
         <span class="mcs-ability-mod">${esc(signed(a.mod))}</span>
         <span class="mcs-ability-score">${esc(a.value)}</span>
       </button>`).join("");
 
-    const saves = ctx.abilities.map(a => `
+    const saves = ctx.abilities.filter(a => !a.flat).map(a => `
       <li class="mcs-row-wrap">${this.#profDot(a.saveProf, "prof-save", a.key)}
         <button type="button" class="mcs-row" data-action="save" data-key="${a.key}">
         <span class="mcs-row-mod">${esc(signed(a.save))}</span>
@@ -438,6 +442,7 @@ export class PaperSheet {
       case "ability": {
         const key = target.dataset.key;
         const label = game.i18n.localize(CONFIG.DND5E.abilities[key]?.label ?? key);
+        if ( isFlatAbility(key) ) return this.#openFlatAbility(key, label);
         const choice = await chooseAction(label, [
           { value: "check", label: t("Roll.Check"), icon: "fa-solid fa-dice-d20" },
           { value: "save", label: t("Roll.Save"), icon: "fa-solid fa-shield" }
@@ -660,6 +665,32 @@ export class PaperSheet {
           await this.#run(() => this.actor.update(update));
         }));
         setTimeout(() => form.elements.amount.focus(), 50);
+      }
+    });
+  }
+
+  /** Shadow / Permanent: change the score with plus and minus. */
+  #openFlatAbility(key, label) {
+    const path = `system.abilities.${key}.value`;
+    let value = Number(foundry.utils.getProperty(this.actor, path)) || 0;
+    openModal({
+      title: label,
+      cssClass: "mcs-flat-modal",
+      content: `<div class="mcs-flat-stepper">
+          <button type="button" class="mcs-btn" data-step="-1" aria-label="-1">−</button>
+          <span class="mcs-flat-value">${esc(value)}</span>
+          <button type="button" class="mcs-btn" data-step="1" aria-label="+1">+</button>
+        </div>`,
+      onRender: el => {
+        const out = el.querySelector(".mcs-flat-value");
+        let timer = null;
+        el.querySelectorAll("[data-step]").forEach(b => b.addEventListener("click", () => {
+          value = Math.max(0, value + Number(b.dataset.step));
+          out.textContent = value;
+          // Save shortly after the last tap, so quick taps become one update
+          clearTimeout(timer);
+          timer = setTimeout(() => this.#run(() => this.actor.update({ [path]: value })), 400);
+        }));
       }
     });
   }

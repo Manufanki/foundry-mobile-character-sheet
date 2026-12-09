@@ -128,6 +128,8 @@ export function buildContext(actor) {
       abbr: localize(cfg.abbreviation),
       value: abl.value ?? 10,
       mod: abl.mod ?? 0,
+      // Middle-earth "Shadow" and "Permanent" (aime module): the score is used as is, no modifier, no save
+      flat: isFlatAbility(key, cfg),
       save: save ?? abl.mod ?? 0,
       saveProf: Number(abl.proficient) || 0
     };
@@ -293,4 +295,9 @@ export function buildContext(actor) {
     spellLevels,
     pactSlots
   };
+}
+
+/** Abilities whose score is used directly (no modifier, no rolls), like Shadow and Permanent from the aime module. */
+export function isFlatAbility(key, cfg = CONFIG.DND5E.abilities[key]) {
+  return ["sha", "perm"].includes(key) || (cfg?.improvement === false && cfg?.defaults?.character === 0);
 }
