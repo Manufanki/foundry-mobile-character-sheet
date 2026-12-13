@@ -231,6 +231,9 @@ export function buildContext(actor) {
     .reverse()
     .map(([key, cfg]) => ({ key, label: localize(cfg.abbreviation) || key.toUpperCase(), value: sys.currency?.[key] ?? 0 }));
 
+  const xpInfo = sys.details?.xp ?? {};
+  const levelReady = Number.isFinite(xpInfo.max) && (xpInfo.max > 0) && (xpInfo.value >= xpInfo.max) && ((sys.details?.level ?? 0) < 20);
+
   return {
     actor,
     name: actor.name,
@@ -266,6 +269,7 @@ export function buildContext(actor) {
     attacks,
     equipment,
     currencies,
+    levelReady,
     features,
     conditions,
     personality: {

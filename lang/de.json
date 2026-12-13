@@ -232,6 +232,28 @@
         "summary": "Prüfe alles. Mit Zurück kannst du einen Schritt ändern."
       }
     },
-    "NoCharactersCreate": "Du hast noch keinen Charakter. Erstelle einen neuen oder bitte deine Spielleitung, dich als Besitzer deines Charakters einzutragen."
+    "NoCharactersCreate": "Du hast noch keinen Charakter. Erstelle einen neuen oder bitte deine Spielleitung, dich als Besitzer deines Charakters einzutragen.",
+    "Level": {
+      "Title": "Stufenaufstieg",
+      "Level": "Stufe",
+      "Up": "Aufsteigen",
+      "Total": "Charakterstufe",
+      "Ready": "genug EP für die nächste Stufe",
+      "NoClass": "Dieser Charakter hat noch keine Klasse. Füge unten eine hinzu.",
+      "Multiclass": "Weitere Klasse hinzufügen (Multiclassing)",
+      "AddClass": "Klasse hinzufügen",
+      "Hint": "Danach fragen die Aufstiegsfenster Schritt für Schritt nach Trefferpunkten und neuen Merkmalen."
+    },
+    "Images": {
+      "Title": "Bilder",
+      "portrait": "Charakterbild",
+      "token": "Token (Figur auf der Karte)",
+      "Choose": "Bild wählen",
+      "Uploading": "Lade hoch …",
+      "Saved": "Gespeichert",
+      "NeedGM": "Deine Spielleitung muss online sein, damit Bilder hochgeladen werden können.",
+      "Hint": "Fotos werden vor dem Hochladen verkleinert.",
+      "HintGM": "Fotos werden verkleinert und vom Foundry deiner Spielleitung gespeichert, sie muss also online sein."
+    }
   }
 }

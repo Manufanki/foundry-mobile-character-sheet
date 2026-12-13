@@ -232,6 +232,28 @@
         "summary": "Check everything. Tap Back to change a step."
       }
     },
-    "NoCharactersCreate": "You don't have a character yet. Create a new one, or ask your GM to make you the owner of yours."
+    "NoCharactersCreate": "You don't have a character yet. Create a new one, or ask your GM to make you the owner of yours.",
+    "Level": {
+      "Title": "Level up",
+      "Level": "Level",
+      "Up": "Level up",
+      "Total": "Character level",
+      "Ready": "enough XP for the next level",
+      "NoClass": "This character has no class yet. Add one below.",
+      "Multiclass": "Add another class (multiclass)",
+      "AddClass": "Add a class",
+      "Hint": "The level-up windows then ask for hit points and the new features, one step at a time."
+    },
+    "Images": {
+      "Title": "Images",
+      "portrait": "Character portrait",
+      "token": "Token (figure on the map)",
+      "Choose": "Choose image",
+      "Uploading": "Uploading …",
+      "Saved": "Saved",
+      "NeedGM": "Your GM needs to be online to upload images.",
+      "Hint": "Photos are scaled down before uploading.",
+      "HintGM": "Photos are scaled down and saved by your GM's Foundry, so your GM needs to be online."
+    }
   }
 }

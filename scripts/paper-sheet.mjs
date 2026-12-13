@@ -1,6 +1,7 @@
 import { MODULE_ID, getSetting, t, esc, signed } from "./constants.mjs";
 import { buildContext, attackInfo, isFlatAbility } from "./data.mjs";
 import { openModal, closeModal, chooseAction, showRollLog, toast } from "./ui.mjs";
+import { openLevelUp, openImages } from "./character-tools.mjs";
 
 const PROF_ICONS = { 0: "", 0.5: "half", 1: "full", 2: "expert" };
 
@@ -143,7 +144,8 @@ export class PaperSheet {
       <span class="mcs-head-label">${esc(label)}</span></div>`;
     return `<header class="mcs-sheet-header">
       <div class="mcs-name-banner">
-        <img class="mcs-portrait" src="${esc(ctx.img)}" alt="">
+        <button type="button" class="mcs-portrait-btn" data-action="images" title="${esc(t("Images.Title"))}">
+          <img class="mcs-portrait" src="${esc(ctx.img)}" alt=""><span class="mcs-portrait-edit"><i class="fa-solid fa-camera"></i></span></button>
         <div class="mcs-name-wrap">
           <div class="mcs-char-name-big">${esc(ctx.name)}</div>
           <span class="mcs-head-label">${esc(t("Head.CharacterName"))}</span>
@@ -152,7 +154,10 @@ export class PaperSheet {
         </div>
       </div>
       <div class="mcs-head-info">
-        ${cell(t("Head.ClassLevel"), ctx.classLabel)}
+        <button type="button" class="mcs-head-cell mcs-head-level" data-action="level">
+          <span class="mcs-head-value">${esc(ctx.classLabel) || "&nbsp;"}
+            <span class="mcs-level-badge ${ctx.levelReady ? "ready" : ""}"><i class="fa-solid fa-arrow-up"></i>${ctx.levelReady ? ` ${esc(t("Level.Up"))}` : ""}</span></span>
+          <span class="mcs-head-label">${esc(t("Head.ClassLevel"))}</span></button>
         ${cell(t("Head.Background"), ctx.background)}
         ${cell(t("Head.PlayerName"), ctx.players)}
         ${cell(t("Head.Race"), ctx.race)}
@@ -498,6 +503,8 @@ export class PaperSheet {
       case "log": return showRollLog();
       case "add": return this.#openAdd();
       case "notes": return this.#openNotes();
+      case "level": return openLevelUp(this.actor, { run: fn => this.#run(fn) });
+      case "images": return openImages(this.actor);
       case "money": return this.#openMoney();
     }
   }

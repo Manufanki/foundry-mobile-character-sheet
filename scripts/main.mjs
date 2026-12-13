@@ -3,6 +3,7 @@ import { SheetMode } from "./sheet-mode.mjs";
 import { switchMode, setNoCanvas, writeNoCanvasEarly } from "./mode.mjs";
 import { showModeChooser, OptionsMenuStub, registerManualDice } from "./ui.mjs";
 import { CharacterWizard } from "./wizard.mjs";
+import { registerImageQuery } from "./character-tools.mjs";
 
 /**
  * Boot state for this page load.
@@ -88,6 +89,7 @@ Hooks.once("init", () => {
   registerManualDice();
   // Every client, so the GM can create characters for players who may not create actors
   try { CharacterWizard.registerQuery(); } catch(err) { console.error(err); }
+  try { registerImageQuery(); } catch(err) { console.error(err); }
 
   state.isGM = detectGM();
 

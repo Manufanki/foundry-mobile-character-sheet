@@ -892,3 +892,37 @@ body.mcs-offline #mcs-root .mcs-page { filter: grayscale(.6); }
 .mcs-wiz-nav { display: flex; justify-content: space-between; gap: 8px; margin-top: 6px; }
 .mcs-wiz-nav .mcs-btn { min-height: 46px; min-width: 7em; }
 .mcs-wiz-nav .mcs-btn:disabled { opacity: .4; }
+
+/* Portrait button and level-up */
+.mcs-portrait-btn { position: relative; padding: 0; border: none; background: none; flex: 0 0 auto; border-radius: 50%; }
+.mcs-portrait-edit {
+  position: absolute; right: -2px; bottom: -2px; width: 22px; height: 22px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; font-size: 11px;
+  background: #222; color: #fff; border: 2px solid #fff;
+}
+button.mcs-head-cell { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; min-height: 0; height: auto; border: none; background: none; padding: 0; text-align: left; font: inherit; color: inherit; width: 100%; }
+.mcs-head-level .mcs-head-value { display: flex; align-items: center; gap: 6px; }
+.mcs-level-badge {
+  display: inline-flex; align-items: center; gap: 4px; margin-left: auto;
+  font-size: .7em; padding: 1px 6px; border-radius: 999px; border: 1px solid #999; color: #555; white-space: nowrap;
+}
+.mcs-level-badge.ready { background: #1f6f3f; border-color: #1f6f3f; color: #fff; font-weight: bold; }
+.mcs-level-list { list-style: none; margin: 0 0 10px; padding: 0; }
+.mcs-level-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #eee; }
+.mcs-level-row img { width: 40px; height: 40px; object-fit: cover; border: none; border-radius: 6px; }
+.mcs-level-name { flex: 1; display: flex; flex-direction: column; }
+.mcs-level-name small { color: #666; }
+.mcs-level-row .mcs-btn { min-height: 44px; }
+.mcs-level-ready { color: #1f6f3f; font-weight: bold; }
+.mcs-level-add summary { cursor: pointer; font-weight: bold; padding: 8px 0; min-height: 40px; }
+.mcs-level-add .mcs-add-search { margin-bottom: 6px; }
+
+/* Image upload */
+.mcs-image-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; }
+.mcs-image-box { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.mcs-image-box.busy { opacity: .6; pointer-events: none; }
+.mcs-field-label { font-weight: bold; font-size: 13px; text-transform: uppercase; color: #555; }
+.mcs-image-preview { width: 150px; height: 150px; object-fit: cover; border: 1px solid #ccc; border-radius: 12px; background: #f3f3f3; }
+.mcs-image-preview.round { border-radius: 50%; object-fit: contain; }
+.mcs-image-pick { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; cursor: pointer; }
+.mcs-image-status { min-height: 1.2em; font-size: 13px; color: #1f6f3f; }
