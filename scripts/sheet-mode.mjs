@@ -2,6 +2,7 @@ import { MODULE_ID, getSetting, setSetting, t, esc } from "./constants.mjs";
 import { openOptions, ownedCharacters, pickCharacter, rollToast, toast, closeModal } from "./ui.mjs";
 import { PaperSheet } from "./paper-sheet.mjs";
 import { ConnectionGuard } from "./connection.mjs";
+import { CharacterWizard } from "./wizard.mjs";
 
 /**
  * Controls the "character sheet only" mode: a full-screen page showing one character.
@@ -108,10 +109,10 @@ export class SheetMode {
     }
     // Ownership changed: the character list may change
     Hooks.on("updateActor", (actor, changes) => {
-      if ( ("ownership" in changes) && (actor.id === this.actor?.id) && !actor.isOwner ) this.selectActor({ force: true });
+      if ( ("ownership" in changes) && (actor.id === this.actor?.id) && !actor.isOwner ) this.selectActor({ force: true, lost: true });
     });
     Hooks.on("deleteActor", actor => {
-      if ( actor.id === this.actor?.id ) this.selectActor({ force: true });
+      if ( actor.id === this.actor?.id ) this.selectActor({ force: true, lost: true });
     });
 
     // Roll results as toasts
@@ -151,14 +152,17 @@ export class SheetMode {
    * @param {object} [options]
    * @param {boolean} [options.force]  Show the picker even if a character was chosen before.
    */
-  static async selectActor({ force=false }={}) {
+  static async selectActor({ force=false, lost=false }={}) {
+    if ( lost ) this.actor = null;
     const characters = ownedCharacters();
     let actor = null;
     const storedId = getSetting("actorId");
     if ( !force ) actor = characters.find(a => a.id === storedId) ?? null;
     if ( !actor && (characters.length === 1) ) actor = characters[0];
     if ( !actor && !force && game.user.character && characters.includes(game.user.character) ) actor = game.user.character;
-    if ( !actor ) actor = await pickCharacter(characters);
+    if ( !actor ) actor = await pickCharacter(characters, { dismissible: !!this.actor, currentId: this.actor?.id });
+    if ( actor === "new" ) actor = await CharacterWizard.run();
+    if ( !actor && this.actor ) return;  // cancelled: keep the current character
     if ( !actor ) {
       this.root.innerHTML = `<div class="mcs-empty-screen"><p>${esc(t("NoCharacters"))}</p>
         <button type="button" class="mcs-btn" data-retry>${esc(t("PickCharacter"))}</button></div>`;
@@ -236,6 +240,14 @@ export class SheetMode {
   static openOptions() {
     openOptions({
       inSheetMode: true,
+      onCharacter: async action => {
+        closeModal();
+        if ( action === "switch" ) return this.selectActor({ force: true });
+        const actor = await CharacterWizard.run();
+        if ( !actor ) return;
+        await setSetting("actorId", actor.id);
+        this.setActor(actor);
+      },
       onChange: (key) => {
         if ( key === "template" ) {
           closeModal();

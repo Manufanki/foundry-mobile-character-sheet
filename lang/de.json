@@ -43,7 +43,8 @@
       "SkipDialogs": "Wurfdialoge überspringen (kein Vorteil/Bonus-Fenster)",
       "StartMode": "Beim Einloggen auf diesem Gerät",
       "SwitchFull": "Jetzt komplettes Foundry öffnen",
-      "SwitchSheet": "Jetzt nur Charakterbogen"
+      "SwitchSheet": "Jetzt nur Charakterbogen",
+      "SwitchCharacter": "Charakter wechseln"
     },
     "Page": {
       "Main": "Charakter",
@@ -181,6 +182,56 @@
       "Lost": "Offline. Werte bleiben sichtbar, Änderungen pausiert. Verbinde neu …",
       "Back": "Wieder verbunden. Aktualisiere …",
       "Refresh": "Neu laden"
-    }
+    },
+    "Wizard": {
+      "Title": "Neuer Charakter",
+      "NewCharacter": "Neuer Charakter",
+      "NeedGM": "Deine Spielleitung muss online sein, damit ein neuer Charakter erstellt werden kann. Spieler dürfen in dieser Welt keine Charaktere selbst anlegen.",
+      "Failed": "Der Charakter konnte nicht erstellt werden.",
+      "Done": "{name} ist fertig!",
+      "Back": "Zurück",
+      "Next": "Weiter",
+      "Create": "Charakter erstellen",
+      "Name": "Name",
+      "NamePlaceholder": "Name deines Charakters",
+      "Method": {
+        "standard": "Standard",
+        "pointbuy": "Punktekauf",
+        "roll": "Würfeln",
+        "manual": "Manuell"
+      },
+      "MethodHint": {
+        "standard": "Verteile die Werte 15, 14, 13, 12, 10 und 8, jeden genau einmal.",
+        "pointbuy": "Alle Werte starten bei 8. Du hast 27 Punkte, 14 und 15 kosten mehr.",
+        "roll": "Würfle sechsmal 4W6 und behalte die drei höchsten Würfel, dann verteile die Ergebnisse.",
+        "manual": "Trage Werte ein, die du am Tisch gewürfelt oder mit der Spielleitung abgesprochen hast."
+      },
+      "RollAll": "Sechs Werte würfeln",
+      "Rolled": "Gewürfelt",
+      "Reroll": "Neu würfeln",
+      "PointsLeft": "Punkte übrig",
+      "Change": "Ändern",
+      "None": "Keine",
+      "AllSources": "Alle Quellen",
+      "NothingFound": "Nichts gefunden.",
+      "AfterCreate": "Nach dem Erstellen folgen die Auswahlen deiner Klasse, deines Hintergrunds und deines Volks (Fertigkeiten, Ausrüstung, Merkmale, Trefferpunkte). Beantworte sie Schritt für Schritt.",
+      "Step": {
+        "name": "Name",
+        "abilities": "Attribute",
+        "class": "Klasse",
+        "background": "Hintergrund",
+        "species": "Volk / Kultur",
+        "summary": "Zusammenfassung"
+      },
+      "Intro": {
+        "name": "Wie heißt dein Charakter?",
+        "abilities": "Wie willst du deine Attributswerte bestimmen?",
+        "class": "Wähle eine Klasse. Du kannst den Schritt überspringen und sie später hinzufügen.",
+        "background": "Wähle einen Hintergrund. Du kannst den Schritt überspringen und ihn später hinzufügen.",
+        "species": "Wähle ein Volk oder eine Kultur. Du kannst den Schritt überspringen und es später hinzufügen.",
+        "summary": "Prüfe alles. Mit Zurück kannst du einen Schritt ändern."
+      }
+    },
+    "NoCharactersCreate": "Du hast noch keinen Charakter. Erstelle einen neuen oder bitte deine Spielleitung, dich als Besitzer deines Charakters einzutragen."
   }
 }

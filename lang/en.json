@@ -43,7 +43,8 @@
       "SkipDialogs": "Skip roll dialogs (no advantage/bonus prompt)",
       "StartMode": "When I log in on this device",
       "SwitchFull": "Open full Foundry now",
-      "SwitchSheet": "Character sheet only now"
+      "SwitchSheet": "Character sheet only now",
+      "SwitchCharacter": "Switch character"
     },
     "Page": {
       "Main": "Character",
@@ -181,6 +182,56 @@
       "Lost": "Offline. Your values are shown, changes are paused. Reconnecting …",
       "Back": "Connected again. Refreshing …",
       "Refresh": "Refresh"
-    }
+    },
+    "Wizard": {
+      "Title": "New character",
+      "NewCharacter": "New character",
+      "NeedGM": "Your GM needs to be online to create a new character, because players may not create characters themselves in this world.",
+      "Failed": "The character could not be created.",
+      "Done": "{name} is ready!",
+      "Back": "Back",
+      "Next": "Next",
+      "Create": "Create character",
+      "Name": "Name",
+      "NamePlaceholder": "Your character's name",
+      "Method": {
+        "standard": "Array",
+        "pointbuy": "Point buy",
+        "roll": "Roll",
+        "manual": "Manual"
+      },
+      "MethodHint": {
+        "standard": "Assign the values 15, 14, 13, 12, 10 and 8, each once.",
+        "pointbuy": "Every score starts at 8. You have 27 points; 14 and 15 cost more.",
+        "roll": "Roll 4d6 six times and keep the three highest dice, then assign the results.",
+        "manual": "Enter scores you rolled at the table or agreed with your GM."
+      },
+      "RollAll": "Roll six scores",
+      "Rolled": "Rolled",
+      "Reroll": "Roll again",
+      "PointsLeft": "Points left",
+      "Change": "Change",
+      "None": "None",
+      "AllSources": "All sources",
+      "NothingFound": "Nothing found.",
+      "AfterCreate": "After you create the character, the choices of your class, background and species follow (skills, equipment, features, hit points). Answer them one by one.",
+      "Step": {
+        "name": "Name",
+        "abilities": "Ability scores",
+        "class": "Class",
+        "background": "Background",
+        "species": "Species / culture",
+        "summary": "Summary"
+      },
+      "Intro": {
+        "name": "What is your character called?",
+        "abilities": "How do you want to decide your ability scores?",
+        "class": "Pick a class. You can skip this step and add it later.",
+        "background": "Pick a background. You can skip this step and add it later.",
+        "species": "Pick a species or culture. You can skip this step and add it later.",
+        "summary": "Check everything. Tap Back to change a step."
+      }
+    },
+    "NoCharactersCreate": "You don't have a character yet. Create a new one, or ask your GM to make you the owner of yours."
   }
 }

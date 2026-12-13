@@ -184,23 +184,43 @@ export function ownedCharacters() {
 }
 
 /** @returns {Promise<Actor|null>} */
-export function pickCharacter(characters) {
+/**
+ * @param {Actor[]} characters
+ * @param {object} [options]
+ * @param {boolean} [options.allowCreate=true]  Offer a "New character" card. Picking it resolves to "new".
+ * @param {boolean} [options.dismissible=false]
+ * @param {string} [options.currentId]          Highlight this character.
+ * @returns {Promise<Actor|"new"|null>}
+ */
+export function pickCharacter(characters, { allowCreate=true, dismissible=false, currentId=null }={}) {
   return new Promise(resolve => {
     let resolved = false;
-    const content = characters.length ? `<div class="mcs-char-list">${characters.map(a => `
-      <button type="button" class="mcs-char-card" data-actor-id="${a.id}">
+    const cards = characters.map(a => `
+      <button type="button" class="mcs-char-card ${a.id === currentId ? "current" : ""}" data-actor-id="${a.id}">
         <img src="${esc(a.img)}" alt="">
         <span class="mcs-char-name">${esc(a.name)}</span>
         <span class="mcs-char-sub">${esc(Object.values(a.classes ?? {}).map(c => `${c.name} ${c.system.levels}`).join(" / "))}</span>
-      </button>`).join("")}</div>`
-      : `<p class="mcs-empty">${esc(t("NoCharacters"))}</p>`;
+      </button>`).join("");
+    const newCard = allowCreate ? `<button type="button" class="mcs-char-card mcs-char-new" data-new>
+        <span class="mcs-char-new-icon"><i class="fa-solid fa-plus"></i></span>
+        <span class="mcs-char-name">${esc(t("Wizard.NewCharacter"))}</span>
+      </button>` : "";
+    const content = `${characters.length ? "" : `<p class="mcs-empty">${esc(t(allowCreate ? "NoCharactersCreate" : "NoCharacters"))}</p>`}
+      <div class="mcs-char-list">${cards}${newCard}</div>`;
     openModal({
-      title: t("PickCharacter"), content, dismissible: false, cssClass: "mcs-picker",
-      onRender: el => el.querySelectorAll("[data-actor-id]").forEach(b => b.addEventListener("click", () => {
-        resolved = true;
-        closeModal();
-        resolve(game.actors.get(b.dataset.actorId) ?? null);
-      })),
+      title: t("PickCharacter"), content, dismissible, cssClass: "mcs-picker",
+      onRender: el => {
+        el.querySelectorAll("[data-actor-id]").forEach(b => b.addEventListener("click", () => {
+          resolved = true;
+          closeModal();
+          resolve(game.actors.get(b.dataset.actorId) ?? null);
+        }));
+        el.querySelector("[data-new]")?.addEventListener("click", () => {
+          resolved = true;
+          closeModal();
+          resolve("new");
+        });
+      },
       onClose: () => { if ( !resolved ) resolve(null); }
     });
   });
@@ -261,7 +281,7 @@ export async function applyDiceMode(mode) {
  * @param {Function} [hooks.onChange]  Called with the key of the changed option while in sheet mode.
  * @param {boolean} [hooks.inSheetMode]
  */
-export function openOptions({ onChange, inSheetMode=false }={}) {
+export function openOptions({ onChange, onCharacter, inSheetMode=false }={}) {
   const characters = ownedCharacters();
   const actorId = getSetting("actorId");
   const opt = (value, current, label) => `<option value="${esc(value)}" ${value === current ? "selected" : ""}>${esc(label)}</option>`;
@@ -270,8 +290,12 @@ export function openOptions({ onChange, inSheetMode=false }={}) {
   const startMode = getSetting("startMode");
   const content = `
     <form class="mcs-options">
-      ${characters.length > 1 ? `<label class="mcs-field"><span>${esc(t("Options.Character"))}</span>
-        <select name="actorId">${characters.map(a => opt(a.id, actorId, a.name)).join("")}</select></label>` : ""}
+      ${inSheetMode ? `<div class="mcs-field"><span>${esc(t("Options.Character"))}</span>
+        <div class="mcs-char-current">
+          <strong>${esc(game.actors.get(actorId)?.name ?? "—")}</strong>
+          <button type="button" class="mcs-btn" data-action="switch-character"><i class="fa-solid fa-user-group"></i> ${esc(t("Options.SwitchCharacter"))}</button>
+          <button type="button" class="mcs-btn" data-action="new-character"><i class="fa-solid fa-user-plus"></i> ${esc(t("Wizard.NewCharacter"))}</button>
+        </div></div>` : ""}
       <div class="mcs-field">
         <span>${esc(t("Options.Template"))}</span>
         <div class="mcs-segmented">
@@ -326,6 +350,8 @@ export function openOptions({ onChange, inSheetMode=false }={}) {
         switchMode(choice);
       }));
       el.querySelector("[data-action=roll-log]")?.addEventListener("click", () => showRollLog());
+      el.querySelector("[data-action=switch-character]")?.addEventListener("click", () => onCharacter?.("switch"));
+      el.querySelector("[data-action=new-character]")?.addEventListener("click", () => onCharacter?.("new"));
     }
   });
 }

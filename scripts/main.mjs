@@ -2,6 +2,7 @@ import { MODULE_ID, SESSION_CHOICE_KEY, getSetting, setSetting, t, isTouchDevice
 import { SheetMode } from "./sheet-mode.mjs";
 import { switchMode, setNoCanvas, writeNoCanvasEarly } from "./mode.mjs";
 import { showModeChooser, OptionsMenuStub, registerManualDice } from "./ui.mjs";
+import { CharacterWizard } from "./wizard.mjs";
 
 /**
  * Boot state for this page load.
@@ -85,6 +86,8 @@ Hooks.once("init", () => {
   registerSettings();
   if ( game.system?.id !== "dnd5e" ) return;
   registerManualDice();
+  // Every client, so the GM can create characters for players who may not create actors
+  try { CharacterWizard.registerQuery(); } catch(err) { console.error(err); }
 
   state.isGM = detectGM();
 
