@@ -956,3 +956,5 @@ button.mcs-head-cell { display: flex; flex-direction: column; align-items: stret
   }
   body.mcs-active .application.compendium-browser .footer button { min-height: 44px; flex: 0 0 auto; }
 }
+
+.mcs-options-actions .mcs-btn-logout { margin-left: auto; color: #b3261e; border-color: #b3261e; }

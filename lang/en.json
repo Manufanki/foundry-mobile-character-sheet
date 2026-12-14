@@ -44,7 +44,8 @@
       "StartMode": "When I log in on this device",
       "SwitchFull": "Open full Foundry now",
       "SwitchSheet": "Character sheet only now",
-      "SwitchCharacter": "Switch character"
+      "SwitchCharacter": "Switch character",
+      "Logout": "Log out"
     },
     "Page": {
       "Main": "Character",

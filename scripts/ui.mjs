@@ -327,6 +327,7 @@ export function openOptions({ onChange, onCharacter, inSheetMode=false }={}) {
           ? `<button type="button" class="mcs-btn" data-switch="full"><i class="fa-solid fa-map"></i> ${esc(t("Options.SwitchFull"))}</button>`
           : `<button type="button" class="mcs-btn mcs-btn-primary" data-switch="sheet"><i class="fa-solid fa-scroll"></i> ${esc(t("Options.SwitchSheet"))}</button>`}
         ${inSheetMode ? `<button type="button" class="mcs-btn" data-action="roll-log"><i class="fa-solid fa-dice-d20"></i> ${esc(t("RollLog"))}</button>` : ""}
+        <button type="button" class="mcs-btn mcs-btn-logout" data-action="logout"><i class="fa-solid fa-door-open"></i> ${esc(t("Options.Logout"))}</button>
       </div>
     </form>`;
 
@@ -350,6 +351,11 @@ export function openOptions({ onChange, onCharacter, inSheetMode=false }={}) {
         switchMode(choice);
       }));
       el.querySelector("[data-action=roll-log]")?.addEventListener("click", () => showRollLog());
+      el.querySelector("[data-action=logout]")?.addEventListener("click", () => {
+        // Back to the join page, where another player can sign in
+        if ( typeof game.logOut === "function" ) return game.logOut();
+        window.location.href = foundry.utils.getRoute("join");
+      });
       el.querySelector("[data-action=switch-character]")?.addEventListener("click", () => onCharacter?.("switch"));
       el.querySelector("[data-action=new-character]")?.addEventListener("click", () => onCharacter?.("new"));
     }

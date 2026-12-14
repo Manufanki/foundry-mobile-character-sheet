@@ -44,7 +44,8 @@
       "StartMode": "Beim Einloggen auf diesem Gerät",
       "SwitchFull": "Jetzt komplettes Foundry öffnen",
       "SwitchSheet": "Jetzt nur Charakterbogen",
-      "SwitchCharacter": "Charakter wechseln"
+      "SwitchCharacter": "Charakter wechseln",
+      "Logout": "Abmelden"
     },
     "Page": {
       "Main": "Charakter",
