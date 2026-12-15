@@ -122,7 +122,10 @@
     "Item": {
       "Quantity": "Quantity",
       "Uses": "Uses",
-      "Equipped": "Equipped"
+      "Equipped": "Equipped",
+      "Delete": "Delete",
+      "DeleteConfirm": "Tap again to delete {name}",
+      "Deleted": "{name} deleted"
     },
     "Spell": {
       "Class": "Spellcasting class",

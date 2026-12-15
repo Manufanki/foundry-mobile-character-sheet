@@ -958,3 +958,8 @@ button.mcs-head-cell { display: flex; flex-direction: column; align-items: stret
 }
 
 .mcs-options-actions .mcs-btn-logout { margin-left: auto; color: #b3261e; border-color: #b3261e; }
+
+/* Delete an item */
+.mcs-item-delete-row { display: flex; justify-content: flex-end; margin-top: 12px; padding-top: 10px; border-top: 1px solid #eee; }
+.mcs-btn-danger { min-height: 44px; color: #b3261e !important; border-color: #b3261e; background: #fff; }
+.mcs-btn-danger.confirm { background: #b3261e; color: #fff !important; }

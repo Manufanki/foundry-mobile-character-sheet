@@ -122,7 +122,10 @@
     "Item": {
       "Quantity": "Anzahl",
       "Uses": "Ladungen",
-      "Equipped": "Ausgerüstet"
+      "Equipped": "Ausgerüstet",
+      "Delete": "Löschen",
+      "DeleteConfirm": "Nochmal tippen, um {name} zu löschen",
+      "Deleted": "{name} gelöscht"
     },
     "Spell": {
       "Class": "Zauberklasse",

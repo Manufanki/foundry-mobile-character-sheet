@@ -591,8 +591,32 @@ export class PaperSheet {
       content: `<div class="mcs-item-head"><img src="${esc(item.img)}" alt="">
           <div class="mcs-item-meta">${meta.join("")}${equipToggle}</div></div>
         ${buttons.length ? `<div class="mcs-item-actions">${buttons.join("")}</div>` : ""}
-        <div class="mcs-item-description">${description || "<p class=\"mcs-empty\">—</p>"}</div>`,
+        <div class="mcs-item-description">${description || "<p class=\"mcs-empty\">—</p>"}</div>
+        ${(item.isOwner && !["class", "subclass", "race", "background"].includes(item.type)) ? `<div class="mcs-item-delete-row"><button type="button" class="mcs-btn mcs-btn-danger" data-delete>
+          <i class="fa-solid fa-trash"></i> <span>${esc(t("Item.Delete"))}</span></button></div>` : ""}`,
       onRender: el => {
+        // Two taps: the first asks, the second deletes
+        el.querySelector("[data-delete]")?.addEventListener("click", async ev => {
+          const btn = ev.currentTarget;
+          if ( !btn.classList.contains("confirm") ) {
+            btn.classList.add("confirm");
+            btn.querySelector("span").textContent = t("Item.DeleteConfirm", { name: item.name });
+            setTimeout(() => {
+              if ( !btn.isConnected ) return;
+              btn.classList.remove("confirm");
+              btn.querySelector("span").textContent = t("Item.Delete");
+            }, 4000);
+            return;
+          }
+          closeModal();
+          const name = item.name;
+          // Containers: dnd5e's own dialog asks what happens to the contents
+          if ( (item.type === "container") && item.system.contents?.size ) return this.#run(() => item.deleteDialog());
+          await this.#run(async () => {
+            await item.delete();
+            toast(esc(t("Item.Deleted", { name })), "info", 2500);
+          });
+        });
         el.querySelectorAll("[data-step]").forEach(b => b.addEventListener("click", async () => {
           const delta = Number(b.dataset.delta);
           if ( b.dataset.step === "qty" ) {
