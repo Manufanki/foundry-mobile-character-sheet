@@ -286,10 +286,11 @@ export async function applyDiceMode(mode) {
 function targetDeviceField(opt) {
   const current = getSetting("targetMode") ?? "auto";
   const table = tableUser();
-  const users = game.users.filter(u => u.active && (u !== table) && !u.isGM || (u === game.user));
+  // Foundry lets each user sign in only once, so the device is always another user's (e.g. the GM's PC)
+  const users = game.users.filter(u => u.active && (u !== table) && (u !== game.user) && !u.isGM);
   const options = [
     opt("auto", current, table ? t("Target.Options.Table", { name: table.name }) : t("Target.Options.NoTable")),
-    ...users.map(u => opt(u.id, current, u === game.user ? t("Target.Options.MyDevice", { name: u.name }) : t("Target.Options.User", { name: u.name }))),
+    ...users.map(u => opt(u.id, current, t("Target.Options.User", { name: u.name }))),
     ...game.users.filter(u => u.active && u.isGM && (u !== game.user)).map(u => opt(u.id, current, t("Target.Options.User", { name: u.name }))),
     opt("phone", current, t("Target.Options.phone")),
     opt("off", current, t("Target.Options.off"))

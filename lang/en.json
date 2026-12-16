@@ -277,7 +277,6 @@
         "Label": "Choose targets on",
         "Table": "Touch table ({name})",
         "NoTable": "Touch table (not set up)",
-        "MyDevice": "My other device ({name}, e.g. PC)",
         "User": "Device of {name}",
         "Offline": "offline",
         "phone": "This phone",
