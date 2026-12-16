@@ -1001,3 +1001,31 @@ button.mcs-head-cell { display: flex; flex-direction: column; align-items: stret
 }
 #mcs-table-target button[data-tt=ok] { background: var(--mcs-player, #c0392b); border-color: var(--mcs-player, #c0392b); }
 #mcs-table-target [hidden] { display: none !important; }
+/* Number-lock wheels for real dice results */
+.mcs-wheel-modal .mcs-modal { width: min(520px, 96vw); }
+.mcs-wheel-formula { text-align: center; font-size: 20px; font-weight: bold; margin: 0 0 8px; }
+.mcs-wheel-row { margin-bottom: 12px; }
+.mcs-wheel-row > header { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+.mcs-wheel-hint { color: #1f6f3f; font-weight: bold; font-size: 14px; }
+.mcs-wheel-set { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.mcs-wheel { position: relative; width: 84px; height: 168px; border: 2px solid #222; border-radius: 14px; overflow: hidden; background: #fafafa; }
+.mcs-wheel::before, .mcs-wheel::after {
+  content: ""; position: absolute; left: 0; right: 0; height: 56px; z-index: 2; pointer-events: none;
+}
+.mcs-wheel::before { top: 0; background: linear-gradient(#fafafa, rgba(250,250,250,.4)); }
+.mcs-wheel::after { bottom: 0; background: linear-gradient(rgba(250,250,250,.4), #fafafa); }
+.mcs-wheel-window { position: absolute; left: 4px; right: 4px; top: 56px; height: 56px; border-radius: 10px; background: #222; z-index: 0; }
+.mcs-wheel-scroll {
+  position: relative; z-index: 1; height: 100%; overflow-y: scroll; scroll-snap-type: y mandatory;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch; outline: none; overscroll-behavior: contain;
+}
+.mcs-wheel-scroll::-webkit-scrollbar { display: none; }
+.mcs-wheel-pad { height: 56px; }
+.mcs-wheel-item {
+  height: 56px; display: flex; align-items: center; justify-content: center;
+  font-size: 28px; font-weight: bold; color: #666; scroll-snap-align: start; user-select: none; cursor: pointer;
+}
+.mcs-wheel-item.on { color: #fff; font-size: 32px; }
+.mcs-wheel-total { text-align: center; font-size: 22px; font-weight: bold; min-height: 1.4em; margin: 4px 0 10px; }
+.mcs-wheel-actions { display: flex; gap: 8px; }
+.mcs-wheel-actions .mcs-btn { flex: 1; min-height: 48px; }

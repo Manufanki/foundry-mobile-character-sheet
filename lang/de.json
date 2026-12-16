@@ -284,6 +284,16 @@
         "Hint": "Angriffe und Zauber mit Ziel fragen auf diesem Gerät nach dem Ziel. Es muss die Karte zeigen. Antwortet es nicht, wählst du am Handy."
       },
       "TapOnDevice": "Tippe das Ziel auf der Karte an ({name})"
+    },
+    "Wheel": {
+      "Title": "Wurf eingeben",
+      "KeepHighest": "Vorteil: nur den höheren Würfel eingeben",
+      "KeepLowest": "Nachteil: nur den niedrigeren Würfel eingeben",
+      "Reroll": "Neuer Wurf",
+      "Explode": "Explodierender Würfel: nochmal würfeln",
+      "Digital": "Digital würfeln",
+      "Apply": "Übernehmen",
+      "Total": "Ergebnis"
     }
   }
 }

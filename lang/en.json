@@ -284,6 +284,16 @@
         "Hint": "Attacks and spells with a target ask for it on this device, which must show the map. If it doesn't answer, you choose on the phone."
       },
       "TapOnDevice": "Tap the target on the map ({name})"
+    },
+    "Wheel": {
+      "Title": "Enter your roll",
+      "KeepHighest": "Advantage: enter only the higher die",
+      "KeepLowest": "Disadvantage: enter only the lower die",
+      "Reroll": "Reroll",
+      "Explode": "Exploding die: roll again",
+      "Digital": "Roll digitally",
+      "Apply": "Apply",
+      "Total": "Total"
     }
   }
 }

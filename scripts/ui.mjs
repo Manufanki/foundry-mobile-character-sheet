@@ -1,4 +1,5 @@
 import { tableUser } from "./targeting.mjs";
+import { WheelResolver } from "./dice-wheel.mjs";
 import { MODULE_ID, SESSION_CHOICE_KEY, getSetting, setSetting, t, esc } from "./constants.mjs";
 import { switchMode } from "./mode.mjs";
 
@@ -243,7 +244,7 @@ export function registerManualDice() {
       label: "MCS.Options.DiceManual",
       icon: '<i class="fa-solid fa-keyboard"></i>',
       interactive: true,
-      resolver: foundry.applications.dice?.RollResolver
+      resolver: WheelResolver
     };
   } catch(err) {
     console.warn(`${MODULE_ID} | Could not register manual dice`, err);
