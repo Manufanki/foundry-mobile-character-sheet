@@ -4,6 +4,7 @@ import { switchMode, setNoCanvas, writeNoCanvasEarly } from "./mode.mjs";
 import { showModeChooser, OptionsMenuStub, registerManualDice } from "./ui.mjs";
 import { CharacterWizard } from "./wizard.mjs";
 import { registerImageQuery } from "./character-tools.mjs";
+import { registerTargetSettings, registerTargetSocket } from "./targeting.mjs";
 
 /**
  * Boot state for this page load.
@@ -27,6 +28,7 @@ function registerSettings() {
   reg("diceMode", { type: String, default: "virtual" });
   reg("skipRollDialogs", { type: Boolean, default: false });
   reg("actorId", { type: String, default: "" });
+  registerTargetSettings();
 
   try {
     game.settings.registerMenu(MODULE_ID, "options", {
@@ -118,6 +120,7 @@ Hooks.once("init", () => {
 
 Hooks.once("ready", async () => {
   if ( game.system?.id !== "dnd5e" ) return;
+  try { registerTargetSocket(); } catch(err) { console.error(err); }
 
   if ( state.needsPrompt ) {
     const result = await showModeChooser();

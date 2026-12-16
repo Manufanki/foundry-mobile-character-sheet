@@ -1,3 +1,5 @@
+import { tableUser } from "./targeting.mjs";
+import { WheelResolver } from "./dice-wheel.mjs";
 import { MODULE_ID, SESSION_CHOICE_KEY, getSetting, setSetting, t, esc } from "./constants.mjs";
 import { switchMode } from "./mode.mjs";
 
@@ -242,7 +244,7 @@ export function registerManualDice() {
       label: "MCS.Options.DiceManual",
       icon: '<i class="fa-solid fa-keyboard"></i>',
       interactive: true,
-      resolver: foundry.applications.dice?.RollResolver
+      resolver: WheelResolver
     };
   } catch(err) {
     console.warn(`${MODULE_ID} | Could not register manual dice`, err);
@@ -281,6 +283,30 @@ export async function applyDiceMode(mode) {
  * @param {Function} [hooks.onChange]  Called with the key of the changed option while in sheet mode.
  * @param {boolean} [hooks.inSheetMode]
  */
+/** Where this player picks targets: touch table, an active user's device (also their own PC), the phone, or off. */
+function targetDeviceField(opt) {
+  const current = getSetting("targetMode") ?? "auto";
+  const table = tableUser();
+  // Foundry lets each user sign in only once, so the device is always another user's (e.g. the GM's PC)
+  const users = game.users.filter(u => u.active && (u !== table) && (u !== game.user) && !u.isGM);
+  const options = [
+    opt("auto", current, table ? t("Target.Options.Table", { name: table.name }) : t("Target.Options.NoTable")),
+    ...users.map(u => opt(u.id, current, t("Target.Options.User", { name: u.name }))),
+    ...game.users.filter(u => u.active && u.isGM && (u !== game.user)).map(u => opt(u.id, current, t("Target.Options.User", { name: u.name }))),
+    opt("phone", current, t("Target.Options.phone")),
+    opt("off", current, t("Target.Options.off"))
+  ];
+  // Keep a chosen user who is offline right now
+  const known = ["auto", "phone", "off", ...game.users.filter(u => u.active).map(u => u.id)];
+  if ( !known.includes(current) ) {
+    const u = game.users.get(current);
+    if ( u ) options.splice(1, 0, opt(u.id, current, `${t("Target.Options.User", { name: u.name })} (${t("Target.Options.Offline")})`));
+  }
+  return `<label class="mcs-field"><span>${esc(t("Target.Options.Label"))}</span>
+    <select name="targetMode">${options.join("")}</select>
+    <small class="mcs-hint">${esc(t("Target.Options.Hint"))}</small></label>`;
+}
+
 export function openOptions({ onChange, onCharacter, inSheetMode=false }={}) {
   const characters = ownedCharacters();
   const actorId = getSetting("actorId");
@@ -314,6 +340,7 @@ export function openOptions({ onChange, onCharacter, inSheetMode=false }={}) {
             <span>${esc(t("Options.DiceManual"))}</span></label>
         </div>
       </div>
+      ${inSheetMode ? targetDeviceField(opt) : ""}
       <label class="mcs-switch"><input type="checkbox" name="skipRollDialogs" ${getSetting("skipRollDialogs") ? "checked" : ""}>
         <span class="mcs-switch-track"></span><span>${esc(t("Options.SkipDialogs"))}</span></label>
       <label class="mcs-field"><span>${esc(t("Options.StartMode"))}</span>
