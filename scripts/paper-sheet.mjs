@@ -3,6 +3,7 @@ import { buildContext, attackInfo, isFlatAbility } from "./data.mjs";
 import { openModal, closeModal, chooseAction, showRollLog, toast } from "./ui.mjs";
 import { openLevelUp, openImages } from "./character-tools.mjs";
 import { withTargets } from "./targeting.mjs";
+import { isRollCancelled } from "./dice-wheel.mjs";
 
 const PROF_ICONS = { 0: "", 0.5: "half", 1: "full", 2: "expert" };
 
@@ -414,6 +415,7 @@ export class PaperSheet {
     try {
       await fn();
     } catch(err) {
+      if ( isRollCancelled(err) ) return;     // the player cancelled the dice entry
       console.error(`${MODULE_ID} |`, err);
       ui.notifications.error(err.message);
     }

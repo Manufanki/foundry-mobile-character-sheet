@@ -1,5 +1,5 @@
-import { tableUser } from "./targeting.mjs";
-import { WheelResolver } from "./dice-wheel.mjs";
+import { targetMode } from "./targeting.mjs";
+import { WheelResolver, isRollCancelled } from "./dice-wheel.mjs";
 import { MODULE_ID, SESSION_CHOICE_KEY, getSetting, setSetting, t, esc } from "./constants.mjs";
 import { switchMode } from "./mode.mjs";
 
@@ -246,6 +246,10 @@ export function registerManualDice() {
       interactive: true,
       resolver: WheelResolver
     };
+    // A cancelled dice entry aborts the roll on purpose: no error message for it
+    window.addEventListener("unhandledrejection", ev => {
+      if ( isRollCancelled(ev.reason) ) ev.preventDefault();
+    });
   } catch(err) {
     console.warn(`${MODULE_ID} | Could not register manual dice`, err);
   }
@@ -285,20 +289,17 @@ export async function applyDiceMode(mode) {
  */
 /** Where this player picks targets: touch table, an active user's device (also their own PC), the phone, or off. */
 function targetDeviceField(opt) {
-  const current = getSetting("targetMode") ?? "auto";
-  const table = tableUser();
-  // Foundry lets each user sign in only once, so the device is always another user's (e.g. the GM's PC)
-  const users = game.users.filter(u => u.active && (u !== table) && (u !== game.user) && !u.isGM);
+  const current = targetMode();
+  // The other signed-in users (each user can only be signed in once, so it is always another account)
+  const users = game.users.filter(u => u.active && (u !== game.user))
+    .sort((a, b) => a.name.localeCompare(b.name));
   const options = [
-    opt("auto", current, table ? t("Target.Options.Table", { name: table.name }) : t("Target.Options.NoTable")),
-    ...users.map(u => opt(u.id, current, t("Target.Options.User", { name: u.name }))),
-    ...game.users.filter(u => u.active && u.isGM && (u !== game.user)).map(u => opt(u.id, current, t("Target.Options.User", { name: u.name }))),
     opt("phone", current, t("Target.Options.phone")),
+    ...users.map(u => opt(u.id, current, t("Target.Options.User", { name: u.name }))),
     opt("off", current, t("Target.Options.off"))
   ];
-  // Keep a chosen user who is offline right now
-  const known = ["auto", "phone", "off", ...game.users.filter(u => u.active).map(u => u.id)];
-  if ( !known.includes(current) ) {
+  // Keep a chosen user who is offline right now (the phone list is used until they are back)
+  if ( !["phone", "off", ...users.map(u => u.id)].includes(current) ) {
     const u = game.users.get(current);
     if ( u ) options.splice(1, 0, opt(u.id, current, `${t("Target.Options.User", { name: u.name })} (${t("Target.Options.Offline")})`));
   }

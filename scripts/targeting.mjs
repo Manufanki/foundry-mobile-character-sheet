@@ -25,13 +25,10 @@ const pending = new Map();
 /* -------------------------------------------- */
 
 export function registerTargetSettings() {
-  game.settings.register(MODULE_ID, "tableUser", {
-    name: "MCS.Target.Settings.TableUser", hint: "MCS.Target.Settings.TableUserHint",
-    scope: "world", config: true, type: String, default: "Table"
-  });
-  // Where this player picks targets: "auto" (the touch table), "phone", "off", or a user id
+  // Where this player picks targets: "phone" (list on this phone), "off", or the id of another
+  // signed-in user whose screen shows the map (e.g. the touch table or the player's PC)
   game.settings.register(MODULE_ID, "targetMode", {
-    scope: "client", config: false, type: String, default: "auto"
+    scope: "client", config: false, type: String, default: "phone"
   });
 }
 
@@ -66,19 +63,20 @@ export function registerTargetSocket() {
   });
 }
 
-/** The user whose device picks this player's targets, or null to pick on the phone. */
-export function targetDeviceUser() {
-  const mode = getSetting("targetMode") ?? "auto";
-  if ( (mode === "phone") || (mode === "off") ) return null;
-  const user = mode === "auto" ? tableUser() : game.users.get(mode);
-  return user?.active ? user : null;
+/** The chosen target mode: "phone", "off" or a user id ("auto" from v0.3.0 counts as "phone"). */
+export function targetMode() {
+  const mode = getSetting("targetMode") || "phone";
+  return mode === "auto" ? "phone" : mode;
 }
 
-/** The user the touch table is logged in as, if any. */
-export function tableUser() {
-  const name = String(getSetting("tableUser") ?? "").trim().toLowerCase();
-  if ( !name ) return null;
-  return game.users.find(u => u.name.trim().toLowerCase() === name) ?? null;
+/** The user whose device picks this player's targets, or null to pick on the phone. */
+export function targetDeviceUser({ notify=false }={}) {
+  const mode = targetMode();
+  if ( (mode === "phone") || (mode === "off") ) return null;
+  const user = game.users.get(mode);
+  if ( user?.active && (user !== game.user) ) return user;
+  if ( notify && user ) ui.notifications.info(t("Target.DeviceOffline", { name: user.name }));
+  return null;
 }
 
 /* -------------------------------------------- */
@@ -112,8 +110,7 @@ export function targetCount(activity) {
  */
 export async function withTargets(activity, fn) {
   const count = targetCount(activity);
-  const mode = getSetting("targetMode") ?? "auto";
-  if ( (count === null) || (mode === "off") ) return fn();
+  if ( (count === null) || (targetMode() === "off") ) return fn();
 
   const tokens = await chooseTargets(activity, count);
   if ( tokens === null ) return;               // cancelled
@@ -133,7 +130,7 @@ export async function withTargets(activity, fn) {
 
 /** @returns {Promise<TokenDocument[]|null>} null = cancelled, [] = no target */
 async function chooseTargets(activity, count) {
-  const device = targetDeviceUser();
+  const device = targetDeviceUser({ notify: true });
   if ( device ) {
     const result = await askDevice(device, activity, count);
     if ( result !== "phone" ) return result;
@@ -179,7 +176,7 @@ function askDevice(device, activity, count) {
     });
 
     const item = activity.item;
-    const where = device === tableUser() ? t("Target.TapOnTable") : t("Target.TapOnDevice", { name: device.name });
+    const where = t("Target.TapOnDevice", { name: device.name });
     openModal({
       title: t("Target.Title"),
       cssClass: "mcs-target-wait",

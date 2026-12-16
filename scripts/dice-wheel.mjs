@@ -11,6 +11,22 @@ import { t, esc } from "./constants.mjs";
  * enters only the die they keep. All dice of that term get this value, so Foundry keeps it and
  * the modifiers and bonuses are added as usual.
  */
+/** Thrown when the player cancels the dice entry: the whole roll is aborted. */
+export class RollCancelled extends Error {
+  constructor() {
+    super("Roll cancelled");
+    this.name = "RollCancelled";
+    this.mcsRollCancelled = true;
+  }
+}
+
+/** Whether an error (or a rejection reason) is a cancelled dice entry. */
+export function isRollCancelled(err) {
+  return !!err?.mcsRollCancelled;
+}
+
+const CANCEL = Symbol("cancel");
+
 export class WheelResolver {
   constructor(roll, options={}) {
     this.roll = roll;
@@ -32,6 +48,7 @@ export class WheelResolver {
     if ( !terms.length ) return;
     Roll.defaultImplementation.RESOLVERS?.set(this.roll, this);
     await this.#enqueue(() => this.#promptTerms(terms));
+    await this.#throwIfCancelled();
   }
 
   /** A term found during evaluation (e.g. dice inside a parenthetical formula). */
@@ -39,6 +56,7 @@ export class WheelResolver {
     const terms = this.#identify([term]);
     if ( !terms.length ) return;
     await this.#enqueue(() => this.#promptTerms(terms));
+    await this.#throwIfCancelled();
   }
 
   /** One more result for a term: a reroll or an exploding die. */
@@ -47,14 +65,23 @@ export class WheelResolver {
     await this.#enqueue(async () => {
       const hint = reroll ? t("Wheel.Reroll") : (explode ? t("Wheel.Explode") : "");
       const values = await this.#showPanel([{ term, count: 1, hint }]);
-      value = values?.[0]?.[0];
+      if ( values === CANCEL ) this.cancelled = true;
+      else value = values?.[0]?.[0];
     });
+    await this.#throwIfCancelled();
     return value ?? term.randomFace();
   }
 
   /** Results from connected physical dice are not supported here. */
   registerResult() {
     return false;
+  }
+
+  /** After the player cancelled: close and abort the roll. */
+  async #throwIfCancelled() {
+    if ( !this.cancelled ) return;
+    await this.close();
+    throw new RollCancelled();
   }
 
   async close() {
@@ -110,6 +137,10 @@ export class WheelResolver {
     }).filter(r => r.count > 0);
     if ( !rows.length ) return;
     const values = await this.#showPanel(rows);
+    if ( values === CANCEL ) {
+      this.cancelled = true;
+      return;
+    }
     rows.forEach((row, i) => {
       const chosen = values?.[i];
       if ( row.fillAll ) {
@@ -166,13 +197,14 @@ export class WheelResolver {
         <div class="mcs-modal" role="dialog" aria-modal="true">
           <header class="mcs-modal-header">
             <h2>${esc(t("Wheel.Title"))}</h2>
-            <button type="button" class="mcs-icon-btn" data-wheel-digital title="${esc(t("Wheel.Digital"))}"><i class="fa-solid fa-xmark"></i></button>
+            <button type="button" class="mcs-icon-btn" data-wheel-cancel title="${esc(t("Wheel.Cancel"))}"><i class="fa-solid fa-xmark"></i></button>
           </header>
           <div class="mcs-modal-body">
             <p class="mcs-wheel-formula">${esc(this.roll.formula)}</p>
             ${body}
             <p class="mcs-wheel-total"></p>
             <div class="mcs-wheel-actions">
+              <button type="button" class="mcs-btn" data-wheel-cancel><i class="fa-solid fa-xmark"></i> ${esc(t("Wheel.Cancel"))}</button>
               <button type="button" class="mcs-btn" data-wheel-digital><i class="fa-solid fa-dice"></i> ${esc(t("Wheel.Digital"))}</button>
               <button type="button" class="mcs-btn mcs-btn-primary" data-wheel-ok><i class="fa-solid fa-check"></i> ${esc(t("Wheel.Apply"))}</button>
             </div>
@@ -247,7 +279,9 @@ export class WheelResolver {
       const collect = () => rows.map((row, r) => wheels.filter(w => w.row === r).map(w => state.get(w.id)));
       backdrop.querySelector("[data-wheel-ok]").addEventListener("click", () => finish(collect()));
       backdrop.querySelectorAll("[data-wheel-digital]").forEach(b => b.addEventListener("click", () => finish(null)));
-      this.#panel = { cancel: () => finish(null) };
+      backdrop.querySelectorAll("[data-wheel-cancel]").forEach(b => b.addEventListener("click", () => finish(CANCEL)));
+      backdrop.addEventListener("click", ev => { if ( ev.target === backdrop ) finish(CANCEL); });
+      this.#panel = { cancel: () => finish(CANCEL) };
       backdrop.querySelector(".mcs-wheel-scroll")?.focus({ preventScroll: true });
     });
   }
