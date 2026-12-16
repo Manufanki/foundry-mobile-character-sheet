@@ -258,6 +258,33 @@
       "NeedGM": "Your GM needs to be online to upload images.",
       "Hint": "Photos are scaled down before uploading.",
       "HintGM": "Photos are scaled down and saved by your GM's Foundry, so your GM needs to be online."
+    },
+    "Target": {
+      "Title": "Choose target",
+      "TapOnTable": "Tap the target on the table",
+      "UpTo": "up to {count}",
+      "OnPhone": "Choose on the phone instead",
+      "WithoutTarget": "Without target",
+      "Confirm": "Done",
+      "NoTokens": "No tokens on the current scene.",
+      "TableTapOne": "Tap the target",
+      "TableTapMany": "Tap the targets, then Done",
+      "Settings": {
+        "TableUser": "Touch table user",
+        "TableUserHint": "Name of the user the touch table is logged in as. Players' attacks from the mobile sheet ask for their target there. Leave empty to always choose on the phone."
+      },
+      "Options": {
+        "Label": "Choose targets on",
+        "Table": "Touch table ({name})",
+        "NoTable": "Touch table (not set up)",
+        "MyDevice": "My other device ({name}, e.g. PC)",
+        "User": "Device of {name}",
+        "Offline": "offline",
+        "phone": "This phone",
+        "off": "Off (no targets)",
+        "Hint": "Attacks and spells with a target ask for it on this device, which must show the map. If it doesn't answer, you choose on the phone."
+      },
+      "TapOnDevice": "Tap the target on the map ({name})"
     }
   }
 }

@@ -2,6 +2,7 @@ import { MODULE_ID, getSetting, t, esc, signed } from "./constants.mjs";
 import { buildContext, attackInfo, isFlatAbility } from "./data.mjs";
 import { openModal, closeModal, chooseAction, showRollLog, toast } from "./ui.mjs";
 import { openLevelUp, openImages } from "./character-tools.mjs";
+import { withTargets } from "./targeting.mjs";
 
 const PROF_ICONS = { 0: "", 0.5: "half", 1: "full", 2: "expert" };
 
@@ -535,7 +536,7 @@ export class PaperSheet {
     const { attack } = attackInfo(item);
     if ( !attack ) return this.#openItem(item);
     closeModal();
-    await this.#run(() => attack.rollAttack({}, this.#dialog()));
+    await this.#run(() => withTargets(attack, () => attack.rollAttack({}, this.#dialog())));
   }
 
   async #rollDamage(item) {
@@ -636,8 +637,8 @@ export class PaperSheet {
           if ( !activity ) return;
           closeModal();
           const kind = b.dataset.act;
-          if ( kind === "use" ) return this.#run(() => activity.use({}, {}, {}));
-          if ( kind === "attack" ) return this.#run(() => activity.rollAttack({}, this.#dialog()));
+          if ( kind === "use" ) return this.#run(() => withTargets(activity, () => activity.use({}, {}, {})));
+          if ( kind === "attack" ) return this.#run(() => withTargets(activity, () => activity.rollAttack({}, this.#dialog())));
           if ( kind === "damage" ) return this.#run(() => activity.rollDamage({}, this.#dialog()));
         }));
       }

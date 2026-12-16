@@ -258,6 +258,33 @@
       "NeedGM": "Deine Spielleitung muss online sein, damit Bilder hochgeladen werden können.",
       "Hint": "Fotos werden vor dem Hochladen verkleinert.",
       "HintGM": "Fotos werden verkleinert und vom Foundry deiner Spielleitung gespeichert, sie muss also online sein."
+    },
+    "Target": {
+      "Title": "Ziel wählen",
+      "TapOnTable": "Tippe das Ziel am Tisch an",
+      "UpTo": "bis zu {count}",
+      "OnPhone": "Stattdessen am Handy wählen",
+      "WithoutTarget": "Ohne Ziel",
+      "Confirm": "Fertig",
+      "NoTokens": "Keine Figuren in der aktuellen Szene.",
+      "TableTapOne": "Ziel antippen",
+      "TableTapMany": "Ziele antippen, dann Fertig",
+      "Settings": {
+        "TableUser": "Benutzer des Touch-Tischs",
+        "TableUserHint": "Name des Benutzers, mit dem der Touch-Tisch angemeldet ist. Angriffe aus dem Handy-Bogen fragen dort nach dem Ziel. Leer lassen, um immer am Handy zu wählen."
+      },
+      "Options": {
+        "Label": "Ziele wählen auf",
+        "Table": "Touch-Tisch ({name})",
+        "NoTable": "Touch-Tisch (nicht eingerichtet)",
+        "MyDevice": "Mein anderes Gerät ({name}, z. B. PC)",
+        "User": "Gerät von {name}",
+        "Offline": "offline",
+        "phone": "Diesem Handy",
+        "off": "Aus (ohne Ziele)",
+        "Hint": "Angriffe und Zauber mit Ziel fragen auf diesem Gerät nach dem Ziel. Es muss die Karte zeigen. Antwortet es nicht, wählst du am Handy."
+      },
+      "TapOnDevice": "Tippe das Ziel auf der Karte an ({name})"
     }
   }
 }

@@ -963,3 +963,41 @@ button.mcs-head-cell { display: flex; flex-direction: column; align-items: stret
 .mcs-item-delete-row { display: flex; justify-content: flex-end; margin-top: 12px; padding-top: 10px; border-top: 1px solid #eee; }
 .mcs-btn-danger { min-height: 44px; color: #b3261e !important; border-color: #b3261e; background: #fff; }
 .mcs-btn-danger.confirm { background: #b3261e; color: #fff !important; }
+
+/* Targets: waiting on the phone */
+.mcs-target-wait-body { text-align: center; padding: 6px 0 10px; }
+.mcs-target-wait-body i { font-size: 34px; margin-bottom: 6px; }
+.mcs-target-wait-body p { margin: 4px 0; }
+.mcs-seg-3 { grid-template-columns: repeat(3, 1fr); }
+/* Targets: list on the phone */
+.mcs-target-list { list-style: none; margin: 6px 0; padding: 0; max-height: 55dvh; overflow: auto; }
+.mcs-target-row { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 4px 6px; border-bottom: 1px solid #eee; border-left: 4px solid #999; }
+.mcs-target-row.hostile { border-left-color: #b3261e; }
+.mcs-target-row.friendly { border-left-color: #1f6f3f; }
+.mcs-target-row.own { opacity: .6; }
+.mcs-target-row input { width: 22px; height: 22px; flex: 0 0 auto; }
+.mcs-target-row img { width: 40px; height: 40px; object-fit: contain; border: none; }
+.mcs-target-modal .mcs-btn-row { display: flex; gap: 8px; }
+.mcs-target-modal .mcs-btn-row .mcs-btn { flex: 1; min-height: 44px; }
+
+/* Targets: banner on the touch table (normal Foundry view) */
+#mcs-table-target {
+  position: fixed; z-index: 100010; top: 12px; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 14px;
+  max-width: 92vw; padding: 10px 14px;
+  background: rgba(20, 20, 20, .92); color: #fff;
+  border: 4px solid var(--mcs-player, #c0392b); border-radius: 16px;
+  box-shadow: 0 6px 24px rgba(0,0,0,.5);
+  font: 600 20px/1.2 system-ui, sans-serif;
+  pointer-events: auto;
+}
+#mcs-table-target img { width: 54px; height: 54px; object-fit: contain; border: none; border-radius: 8px; }
+#mcs-table-target .mcs-tt-text { display: flex; flex-direction: column; gap: 2px; }
+#mcs-table-target .mcs-tt-text span { font-weight: normal; font-size: 17px; opacity: .85; }
+#mcs-table-target .mcs-tt-count { font-size: 22px; min-width: 2ch; text-align: center; }
+#mcs-table-target button {
+  min-height: 54px; min-width: 110px; padding: 0 16px; border-radius: 12px;
+  border: 2px solid rgba(255,255,255,.6); background: transparent; color: #fff; font: inherit; font-size: 18px; cursor: pointer;
+}
+#mcs-table-target button[data-tt=ok] { background: var(--mcs-player, #c0392b); border-color: var(--mcs-player, #c0392b); }
+#mcs-table-target [hidden] { display: none !important; }
