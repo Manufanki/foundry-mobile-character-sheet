@@ -258,6 +258,16 @@
       "NeedGM": "Your GM needs to be online to upload images.",
       "Hint": "Photos are scaled down before uploading.",
       "HintGM": "Photos are scaled down and saved by your GM's Foundry, so your GM needs to be online."
+    },
+    "Wheel": {
+      "Title": "Enter your roll",
+      "KeepHighest": "Advantage: enter only the higher die",
+      "KeepLowest": "Disadvantage: enter only the lower die",
+      "Reroll": "Reroll",
+      "Explode": "Exploding die: roll again",
+      "Digital": "Roll digitally",
+      "Apply": "Apply",
+      "Total": "Total"
     }
   }
 }

@@ -258,6 +258,16 @@
       "NeedGM": "Deine Spielleitung muss online sein, damit Bilder hochgeladen werden können.",
       "Hint": "Fotos werden vor dem Hochladen verkleinert.",
       "HintGM": "Fotos werden verkleinert und vom Foundry deiner Spielleitung gespeichert, sie muss also online sein."
+    },
+    "Wheel": {
+      "Title": "Wurf eingeben",
+      "KeepHighest": "Vorteil: nur den höheren Würfel eingeben",
+      "KeepLowest": "Nachteil: nur den niedrigeren Würfel eingeben",
+      "Reroll": "Neuer Wurf",
+      "Explode": "Explodierender Würfel: nochmal würfeln",
+      "Digital": "Digital würfeln",
+      "Apply": "Übernehmen",
+      "Total": "Ergebnis"
     }
   }
 }
